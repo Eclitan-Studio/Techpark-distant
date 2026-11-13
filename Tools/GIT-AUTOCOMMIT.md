@@ -148,3 +148,26 @@ Get-Content ".git\dsh-autocommit.log" -Tail 20
    ```
 5. Авто-коммит не трогает `git push` и не настроен на удалённый репозиторий —
    сеть не используется вообще.
+
+---
+
+## 7. Разрешение на запуск скриптов (ExecutionPolicy)
+
+Чтобы `.\Tools\....ps1` запускались из PowerShell, политика запуска для
+текущего пользователя выставлена в `RemoteSigned` (локальные скрипты
+разрешены, скачанные из интернета — требуют подписи). Проверить:
+
+```powershell
+Get-ExecutionPolicy -List
+```
+
+Если политику сбросили (например, администратор домена) и скрипт не
+запускается — либо вернуть её, либо запускать в обход:
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+powershell -NoProfile -ExecutionPolicy Bypass -File ".\Tools\git-rollback.ps1" -List
+```
+
+Задача планировщика запускает авто-коммит с `-ExecutionPolicy Bypass`, поэтому
+от этой настройки он не зависит.
