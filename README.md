@@ -404,4 +404,22 @@ graphify god-nodes
 
 ---
 
+## 16. Локальная история версий (Git)
+
+Проект лежит в локальном git-репозитории с **авто-коммитами**: любое изменение
+файлов через несколько секунд само фиксируется в истории, откатиться можно на
+любую версию.
+
+```powershell
+.\Tools\git-rollback.ps1 -List          # история версий
+.\Tools\git-rollback.ps1 -UndoLast      # откат всего проекта на 1 версию назад
+.\Tools\git-rollback.ps1 -RestoreFile "Assets/NewScene/SampleScene.unity"
+```
+
+Подробности — `Tools\GIT-AUTOCOMMIT.md`. В историю не попадают `Library/`,
+`Temp/`, `obj/`, `Logs/`, `UserSettings/`, сборки `*.apk` и `graphify-out/`
+(см. `.gitignore`); `.git` исключён из Syncthing.
+
+---
+
 _Последнее обновление: 13.11.2026. При изменении механик обновляй этот файл и граф._
