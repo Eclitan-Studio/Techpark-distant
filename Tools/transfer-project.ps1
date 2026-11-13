@@ -140,9 +140,13 @@ switch ($Action) {
             }
             Write-Host "Bare-репозиторий уже есть: $Path" -ForegroundColor Yellow
         } else {
-            Invoke-Git @('init', '--bare', $Path) | Out-Null
+            Invoke-Git @('init', '--bare', '-b', 'main', $Path) | Out-Null
             Write-Host "Создан bare-репозиторий: $Path" -ForegroundColor Green
         }
+        # HEAD должен указывать на main, иначе clone с хранилища не выберет ветку
+        $prev = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        try { & git -C $Path symbolic-ref HEAD refs/heads/main | Out-Null } finally { $ErrorActionPreference = $prev }
         Add-Remote $Path
         Invoke-Git @('push', $RemoteName, '--all') | Out-Null
         Invoke-Git @('push', $RemoteName, '--tags') | Out-Null
