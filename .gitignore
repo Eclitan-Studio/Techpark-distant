@@ -44,13 +44,10 @@ crashlytics-build.properties
 *.mdb.meta
 /[Ee]xportedObj/
 
-# ---- OS / синхронизация ----
+# ---- OS ----
 .DS_Store
 Thumbs.db
 desktop.ini
-/.stfolder/
-/.stversions/
-/.stignore.tmp
 
 # ---- Сборки (никогда в историю — это артефакты, а не исходники) ----
 *.apk
