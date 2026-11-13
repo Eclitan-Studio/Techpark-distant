@@ -57,8 +57,16 @@ if (-not $OutDir) { $OutDir = Join-Path (Split-Path $RepoPath -Parent) 'Techpark
 
 function Invoke-Git {
     param([string[]]$GitArgs, [switch]$AllowFail)
-    $out = & git -C $RepoPath @GitArgs 2>&1
-    $code = $LASTEXITCODE
+    # git пишет часть служебных сообщений в stderr; при ErrorActionPreference=Stop
+    # PowerShell 5.1 превращает их в исключение — поэтому локально глушим.
+    $prev = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $out = & git -C $RepoPath @GitArgs 2>&1
+        $code = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $prev
+    }
     if ($null -eq $out) { $out = @() }
     $text = ($out | ForEach-Object { "$_" }) -join "`n"
     if ($code -ne 0 -and -not $AllowFail) {
@@ -136,14 +144,16 @@ switch ($Action) {
             Write-Host "Создан bare-репозиторий: $Path" -ForegroundColor Green
         }
         Add-Remote $Path
-        Invoke-Git @('push', $RemoteName, '--all', '--tags') | Out-Null
+        Invoke-Git @('push', $RemoteName, '--all') | Out-Null
+        Invoke-Git @('push', $RemoteName, '--tags') | Out-Null
         Write-Host 'Вся история отправлена.' -ForegroundColor Green
     }
 
     'push' {
         if (-not $Path) { Write-Error '-Path обязателен (путь к bare-репозиторию)'; exit 1 }
         Add-Remote $Path
-        Invoke-Git @('push', $RemoteName, '--all', '--tags') | Out-Null
+        Invoke-Git @('push', $RemoteName, '--all') | Out-Null
+        Invoke-Git @('push', $RemoteName, '--tags') | Out-Null
         Write-Host 'История отправлена.' -ForegroundColor Green
     }
 
@@ -178,15 +188,16 @@ switch ($Action) {
             $answer = Read-Host 'Продолжить? [y/N]'
             if ($answer -notmatch '^(y|Y|д|Д)') { Write-Host 'Отменено.'; exit 0 }
         }
-        & git -C $RepoPath init -b main | Out-Null
-        & git -C $RepoPath remote add $RemoteName $Path | Out-Null
-        & git -C $RepoPath fetch $RemoteName --tags | Out-Null
-        $branches = & git -C $RepoPath branch -r
-        if ($branches -notmatch [regex]::Escape("$RemoteName/main")) {
+        if (-not (Test-Path $Path)) { Write-Error "Не найден передаточный репозиторий '$Path'."; exit 1 }
+        Invoke-Git @('init', '-b', 'main') | Out-Null
+        Invoke-Git @('remote', 'add', $RemoteName, $Path) | Out-Null
+        Invoke-Git @('fetch', $RemoteName, '--tags') | Out-Null
+        $ref = Invoke-Git @('rev-parse', '--verify', '--quiet', "$RemoteName/main") -AllowFail
+        if ($ref.Code -ne 0) {
             Write-Error "В '$Path' нет ветки main."
             exit 1
         }
-        & git -C $RepoPath reset --hard "$RemoteName/main" | Out-Null
+        Invoke-Git @('reset', '--hard', "$RemoteName/main") | Out-Null
         Write-Host 'Папка подключена к истории.' -ForegroundColor Green
         Write-Host 'Рекомендуется запустить: .\Tools\install-git-autocommit.ps1' -ForegroundColor Yellow
     }
@@ -196,11 +207,11 @@ switch ($Action) {
         if (-not (Test-Remote)) { Write-Error "remote '$RemoteName' не настроен. Сначала -Action pull или -Action push."; exit 1 }
         Invoke-Git @('fetch', $RemoteName, '--tags', '--prune') | Out-Null
         Write-Host '=== Локально не отправлено ===' -ForegroundColor Cyan
-        $ahead = Invoke-Git @('log', '--oneline', "transfer/main..HEAD", '-n', '20') -AllowFail
+        $ahead = Invoke-Git @('log', '--oneline', "$RemoteName/main..HEAD", '-n', '20') -AllowFail
         if ([string]::IsNullOrWhiteSpace($ahead.Out)) { Write-Host '(нет)' } else { Write-Host $ahead.Out }
         Write-Host ''
         Write-Host '=== В transfer новее, чем локально ===' -ForegroundColor Cyan
-        $behind = Invoke-Git @('log', '--oneline', "HEAD..transfer/main", '-n', '20') -AllowFail
+        $behind = Invoke-Git @('log', '--oneline', "HEAD..$RemoteName/main", '-n', '20') -AllowFail
         if ([string]::IsNullOrWhiteSpace($behind.Out)) { Write-Host '(нет)' } else { Write-Host $behind.Out }
     }
 }

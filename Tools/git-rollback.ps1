@@ -51,8 +51,15 @@ if (-not (Test-Path $gitDir)) { Write-Error "В '$RepoPath' нет git-репо�
 
 function Invoke-Git {
     param([string[]]$GitArgs)
-    $out = & git -C $RepoPath @GitArgs 2>&1
-    $code = $LASTEXITCODE
+    # stderr от git не должен валить скрипт (например, rev-parse на несуществующей версии)
+    $prev = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $out = & git -C $RepoPath @GitArgs 2>&1
+        $code = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $prev
+    }
     if ($null -eq $out) { $out = @() }
     return [pscustomobject]@{ Code = $code; Out = ($out | ForEach-Object { "$_" }) -join "`n" }
 }

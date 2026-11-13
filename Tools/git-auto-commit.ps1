@@ -76,8 +76,16 @@ function Write-Log {
 
 function Invoke-Git {
     param([string[]]$GitArgs)
-    $out = & git -C $RepoPath @GitArgs 2>&1
-    $code = $LASTEXITCODE
+    # Служебные сообщения git уходят в stderr; при ErrorActionPreference=Stop
+    # PowerShell 5.1 считает их ошибкой — локально глушим.
+    $prev = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $out = & git -C $RepoPath @GitArgs 2>&1
+        $code = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $prev
+    }
     if ($null -eq $out) { $out = @() }
     return [pscustomobject]@{
         Code = $code
