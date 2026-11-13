@@ -1,0 +1,16 @@
+// Unity generated / machine-specific — do not sync between computers.
+// Syncthing must never sync Library/Temp/UserSettings: this caused the conflicts.
+/Library
+/Temp
+/Logs
+/obj
+/UserSettings
+/.vs
+/.idea
+
+// IDE-generated project files
+*.csproj
+*.sln
+*.user
+*.pid
+*.tmp

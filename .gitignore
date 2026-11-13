@@ -1,0 +1,70 @@
+# ============================================================
+#  Techpark distant — Unity 2022.3 LTS
+#  Локальная история версий. Всё, что генерируется Unity/IDE,
+#  в историю не попадает — иначе коммиты будут весить гигабайты.
+# ============================================================
+
+# ---- Unity generated (машинно-зависимое, пересоздаётся) ----
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+[Ee]xportedObj/
+/[Aa]ssetStoreTools*/
+
+# ---- Unity crash / debug ----
+sysinfo.txt
+*.stackdump
+crashlytics-build.properties
+/[Tt]echpark distant_BurstDebugInformation_DoNotShip/
+/Techpark_Distant/
+
+# ---- IDE (генерируется автоматически) ----
+/.vs/
+/.idea/
+/.vsconfig
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+/[Ee]xportedObj/
+
+# ---- OS / синхронизация ----
+.DS_Store
+Thumbs.db
+desktop.ini
+/.stfolder/
+/.stversions/
+/.stignore.tmp
+
+# ---- Сборки (никогда в историю — это артефакты, а не исходники) ----
+*.apk
+*.aab
+*.ipa
+/[Bb]uilds/
+/Build/
+/Builds/
+*.unitypackage.tmp
+
+# ---- Инструменты анализа (регенерируется graphify) ----
+/graphify-out/
+
+# ---- Временные файлы ----
+*.tmp
+*.log.tmp
+~$*
