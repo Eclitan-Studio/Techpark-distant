@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: water
-  m_Shader: {fileID: -6465566751694194690, guid: 6cd0e12509680f943b8fe27dae6f1b18,
+  m_Shader: {fileID: -6465566751694194690, guid: 535cd4cc1c8ca874992bedff07c7295c,
     type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
@@ -103,7 +103,7 @@ Material:
     - _Glossiness: 0
     - _GlossyReflections: 0
     - _H: 5
-    - _Hight: 1
+    - _Hight: 8
     - _Metallic: 0.2
     - _OcclusionStrength: 1
     - _Parallax: 0.005
@@ -121,7 +121,7 @@ Material:
     - _ZWrite: 1
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
-    - _Color: {r: 0.15, g: 0.45, b: 0.65, a: 1}
+    - _Color: {r: 0.27687788, g: 0.67970556, b: 0.8632076, a: 1}
     - _Color_69: {r: 0.26326087, g: 0.7134847, b: 0.8207547, a: 0}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}

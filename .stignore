@@ -1,0 +1,12 @@
+/Library
+/Temp
+/Logs
+/obj
+/UserSettings
+/.vs
+/.idea
+*.csproj
+*.sln
+*.user
+*.pid
+*.tmp
