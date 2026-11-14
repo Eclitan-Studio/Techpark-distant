@@ -45,6 +45,11 @@ public class Brush : MonoBehaviour
 
     private void Awake()
     {
+        if (maxPixelJump <= 0f)
+        {
+            maxPixelJump = 96f;
+        }
+
         if (!DrawTexture.brushes.Contains(this))
         {
             DrawTexture.brushes.Add(this);
