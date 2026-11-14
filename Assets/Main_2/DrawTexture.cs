@@ -9,13 +9,19 @@ public class DrawTexture : MonoBehaviour
     static public Texture2D texture;
     public static List<Brush> brushes = new List<Brush>();
 
+    // Визуальный холст. Именно у RawImage правильные оси/размер,
+    // а не у служебного коллайдера DrawingCanvas.
+    public static RawImage CanvasImage;
+
     void Awake()
     {
+        CanvasImage = canvas;
         if (texture == null) newTexture();
     }
 
     void OnEnable()
     {
+        CanvasImage = canvas;
         if (texture == null) newTexture();
     }
 
@@ -89,6 +95,7 @@ public class DrawTexture : MonoBehaviour
     }
 
     public void newTexture() {
+        CanvasImage = canvas;
         texture = new Texture2D(1024, 1024, TextureFormat.RGBA32, false);
         texture.filterMode = FilterMode.Point;
         Color[] white = new Color[1024 * 1024];

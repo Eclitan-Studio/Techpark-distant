@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public class Brush : MonoBehaviour
 {
@@ -26,6 +27,10 @@ public class Brush : MonoBehaviour
     [Min(0.01f)]
     [Tooltip("Половина локального размера холста: local X/Y от -canvasHalfSize до +canvasHalfSize.")]
     public float canvasHalfSize = 0.75f;
+
+    [Min(1f)]
+    [Tooltip("Максимальный скачок между пикселями за кадр. Больший скачок считается потерей трекинга и разрывает линию.")]
+    public float maxPixelJump = 96f;
 
     [Range(0f, 1f)]
     [Tooltip("Порог нажатия курка, ниже которого рисование не начинается.")]
@@ -97,6 +102,17 @@ public class Brush : MonoBehaviour
             return;
         }
 
+        // Если пиксель внезапно улетел на другой край холста — это не линия,
+        // а потеря/скачок трекинга. Рвём штрих, иначе получится огромная линия.
+        if (Vector2Int.Distance(pixel, _previousPixel) > maxPixelJump)
+        {
+            _previousPixel = pixel;
+            pixleDelta.prePos = pixel;
+            pixleDelta.currPos = pixel;
+            moved = true;
+            return;
+        }
+
         if (pixel != _previousPixel)
         {
             pixleDelta.prePos = _previousPixel;
@@ -126,11 +142,17 @@ public class Brush : MonoBehaviour
             return false;
         }
 
+        Vector3 dir = direction.normalized;
+        // Не начинаем ровно в коллайдере/плоскости холста: у тонкого Canvas
+        // при близком контакте луч иначе часто не находит коллайдер.
+        Vector3 castOrigin = origin - dir * 0.02f;
+        Ray ray = new Ray(castOrigin, dir);
+        float castDistance = rayDistance + 0.05f;
+
         int hitCount = Physics.RaycastNonAlloc(
-            origin,
-            direction.normalized,
+            ray,
             _rayHits,
-            rayDistance,
+            castDistance,
             raycastMask,
             QueryTriggerInteraction.Collide);
 
@@ -149,30 +171,122 @@ public class Brush : MonoBehaviour
             }
         }
 
-        if (nearestIndex < 0)
+        if (nearestIndex >= 0)
+        {
+            RaycastHit nearest = _rayHits[nearestIndex];
+            Transform hitCanvas = FindCanvas(nearest.collider.transform);
+            if (hitCanvas == null)
+            {
+                // Луч упёрся во что-то другое — не рисуем сквозь стены и предметы.
+                return false;
+            }
+
+            Vector3 planePoint;
+            if (TryGetPlanePoint(ray, out planePoint) &&
+                TryWorldToPixel(planePoint, out pixel))
+            {
+                return true;
+            }
+
+            // Резерв: если RawImage почему-то не найден, используем точку коллайдера.
+            return TryWorldToPixel(nearest.point, out pixel);
+        }
+
+        // Луч не нашёл коллайдер. Рядом с холстом кисть может начинаться внутри
+        // его тонкого BoxCollider. Тогда считаем пересечение с плоскостью RawImage.
+        Vector3 fallbackPoint;
+        if (TryGetPlanePoint(ray, out fallbackPoint) &&
+            TryWorldToPixel(fallbackPoint, out pixel))
+        {
+            RaycastHit blocker;
+            if (Physics.Linecast(ray.origin, fallbackPoint, out blocker,
+                raycastMask, QueryTriggerInteraction.Collide))
+            {
+                if (blocker.collider != null &&
+                    !ShouldIgnore(blocker.collider) &&
+                    FindCanvas(blocker.collider.transform) == null)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+
+    private bool TryGetPlanePoint(Ray ray, out Vector3 point)
+    {
+        point = default(Vector3);
+
+        RawImage raw = DrawTexture.CanvasImage;
+        if (raw == null)
         {
             return false;
         }
 
-        RaycastHit nearest = _rayHits[nearestIndex];
-        Transform canvas = FindCanvas(nearest.collider.transform);
-        if (canvas == null)
+        RectTransform rt = raw.rectTransform;
+        Vector3 normal = rt.forward;
+        if (Vector3.Dot(normal, ray.origin - rt.position) < 0f)
         {
-            // Луч упёрся во что-то другое — не рисуем сквозь стены и предметы.
-            return false;
+            normal = -normal;
         }
 
-        Vector3 local = canvas.InverseTransformPoint(nearest.point);
-        float half = Mathf.Max(0.01f, canvasHalfSize);
-        int x = Mathf.FloorToInt(local.x * 512f / half) + 512;
-        int y = Mathf.FloorToInt(local.y * 512f / half) + 512;
-
-        if (x < 0 || x > 1023 || y < 0 || y > 1023)
+        Plane plane = new Plane(normal, rt.position);
+        float enter;
+        if (!plane.Raycast(ray, out enter))
         {
             return false;
         }
 
-        pixel = new Vector2Int(x, y);
+        if (enter < 0f || enter > rayDistance + 0.1f)
+        {
+            return false;
+        }
+
+        point = ray.GetPoint(enter);
+        return true;
+    }
+
+    private bool TryWorldToPixel(Vector3 worldPoint, out Vector2Int pixel)
+    {
+        pixel = default(Vector2Int);
+
+        RawImage raw = DrawTexture.CanvasImage;
+        if (raw == null)
+        {
+            return false;
+        }
+
+        RectTransform rt = raw.rectTransform;
+        Rect rect = rt.rect;
+        Vector3 local = rt.InverseTransformPoint(worldPoint);
+
+        if (local.x < rect.xMin || local.x > rect.xMax ||
+            local.y < rect.yMin || local.y > rect.yMax)
+        {
+            return false;
+        }
+
+        float u = Mathf.InverseLerp(rect.xMin, rect.xMax, local.x);
+        float v = Mathf.InverseLerp(rect.yMin, rect.yMax, local.y);
+
+        // Учитываем возможный сдвиг/масштаб uvRect у RawImage.
+        Rect uv = raw.uvRect;
+        u = uv.x + u * uv.width;
+        v = uv.y + v * uv.height;
+
+        if (u < 0f || u > 1f || v < 0f || v > 1f)
+        {
+            return false;
+        }
+
+        int width = DrawTexture.texture != null ? DrawTexture.texture.width : 1024;
+        int height = DrawTexture.texture != null ? DrawTexture.texture.height : 1024;
+        pixel = new Vector2Int(
+            Mathf.Clamp(Mathf.FloorToInt(u * width), 0, width - 1),
+            Mathf.Clamp(Mathf.FloorToInt(v * height), 0, height - 1));
         return true;
     }
 
