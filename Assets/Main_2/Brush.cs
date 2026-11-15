@@ -101,6 +101,7 @@ public class Brush : MonoBehaviour
 
         if (!draw || !canvasHit)
         {
+            draw = false;
             ClearStroke();
             return;
         }
