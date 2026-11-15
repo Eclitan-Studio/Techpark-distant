@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
+[DefaultExecutionOrder(-100)]
 public class Brush : MonoBehaviour
 {
     [HideInInspector] public bool draw, moved;
