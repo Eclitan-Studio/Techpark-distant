@@ -16423,6 +16423,7 @@ MonoBehaviour:
   canvasHalfSize: 0.75
   maxPixelJump: 96
   triggerThreshold: 0.1
+  testDrawWithoutHands: 0
   raycastMask:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -33925,6 +33926,7 @@ MonoBehaviour:
   canvasHalfSize: 0.75
   maxPixelJump: 96
   triggerThreshold: 0.1
+  testDrawWithoutHands: 0
   raycastMask:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -36513,6 +36515,7 @@ MonoBehaviour:
   canvasHalfSize: 0.75
   maxPixelJump: 96
   triggerThreshold: 0.1
+  testDrawWithoutHands: 0
   raycastMask:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -40142,6 +40145,7 @@ MonoBehaviour:
   canvasHalfSize: 0.75
   maxPixelJump: 96
   triggerThreshold: 0.1
+  testDrawWithoutHands: 1
   raycastMask:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -64435,6 +64439,7 @@ MonoBehaviour:
   canvasHalfSize: 0.75
   maxPixelJump: 96
   triggerThreshold: 0.1
+  testDrawWithoutHands: 0
   raycastMask:
     serializedVersion: 2
     m_Bits: 4294967295

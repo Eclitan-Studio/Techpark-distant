@@ -36,11 +36,16 @@ public class Brush : MonoBehaviour
     [Tooltip("Порог нажатия курка, ниже которого рисование не начинается.")]
     public float triggerThreshold = 0.1f;
 
+    [Header("Тест без VR")]
+    [Tooltip("Разрешить рисование без рук и без VR: достаточно двигать DrawPoint. Перед проверкой в шлеме выключить.")]
+    public bool testDrawWithoutHands = false;
+
     [Tooltip("Слои, по которым ищем холст. По умолчанию все; можно оставить только слой холста.")]
     public LayerMask raycastMask = ~0;
 
     private Vector2Int _previousPixel;
     private bool _hasPreviousPixel;
+    private int _handContacts;
     private readonly RaycastHit[] _rayHits = new RaycastHit[16];
 
     private void Awake()
@@ -63,10 +68,12 @@ public class Brush : MonoBehaviour
 
     void Update()
     {
-        // Кисть должна быть в руке; прицеливаться можно с любого расстояния.
-        draw = isTouchedPaint > 0;
-
-        if (draw)
+        // 1. Курок: в тестовом режиме всегда нажат, в VR читаем реальный action.
+        if (testDrawWithoutHands)
+        {
+            triggerValue = 1f;
+        }
+        else
         {
             InputActionReference trigger = Hand ? triggerRight : triggerLeft;
             if (trigger != null && trigger.action != null)
@@ -78,20 +85,21 @@ public class Brush : MonoBehaviour
                 triggerValue = 1f;
             }
         }
-        else
-        {
-            triggerValue = 1f;
-        }
 
-        if (!draw || triggerValue <= triggerThreshold)
-        {
-            ClearStroke();
-            return;
-        }
-
+        // 2. Каждый кадр проверяем именно попадание в холст.
+        // isTouchedPaint теперь означает "луч реально попал в холст",
+        // а не "рука коснулась кисти".
         Transform origin = rayOrigin != null ? rayOrigin : transform;
         Vector2Int pixel;
-        if (!TryGetCanvasPixel(origin.position, origin.forward, out pixel))
+        bool canvasHit = TryGetCanvasPixel(origin.position, origin.forward, out pixel);
+        isTouchedPaint = canvasHit ? 1 : 0;
+
+        // 3. Рисовать можно рукой (VR) или в тестовом режиме без рук.
+        bool handHeld = _handContacts > 0;
+        bool canHoldBrush = testDrawWithoutHands || handHeld;
+        draw = canHoldBrush && triggerValue > triggerThreshold;
+
+        if (!draw || !canvasHit)
         {
             ClearStroke();
             return;
@@ -351,22 +359,22 @@ public class Brush : MonoBehaviour
 
         if (other.CompareTag("RightHand"))
         {
-            if (isTouchedPaint == 0)
+            if (_handContacts == 0)
             {
                 Hand = true;
             }
 
-            isTouchedPaint++;
+            _handContacts++;
         }
 
         if (other.CompareTag("LeftHand"))
         {
-            if (isTouchedPaint == 0)
+            if (_handContacts == 0)
             {
                 Hand = false;
             }
 
-            isTouchedPaint++;
+            _handContacts++;
         }
     }
 
@@ -374,22 +382,22 @@ public class Brush : MonoBehaviour
     {
         if (other.CompareTag("LeftHand"))
         {
-            if (isTouchedPaint == 2)
+            if (_handContacts == 2)
             {
                 Hand = true;
             }
 
-            isTouchedPaint--;
+            _handContacts = Mathf.Max(0, _handContacts - 1);
         }
 
         if (other.CompareTag("RightHand"))
         {
-            if (isTouchedPaint == 2)
+            if (_handContacts == 2)
             {
                 Hand = false;
             }
 
-            isTouchedPaint--;
+            _handContacts = Mathf.Max(0, _handContacts - 1);
         }
     }
 }
