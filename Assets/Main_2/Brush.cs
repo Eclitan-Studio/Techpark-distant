@@ -28,13 +28,13 @@ public class Brush : MonoBehaviour
     [Tooltip("Половина локального размера холста: local X/Y от -canvasHalfSize до +canvasHalfSize.")]
     public float canvasHalfSize = 0.75f;
 
-    [Min(1f)]
-    [Tooltip("Максимальный скачок между пикселями за кадр. Больший скачок считается потерей трекинга и разрывает линию.")]
-    public float maxPixelJump = 96f;
-
     [Range(0f, 1f)]
     [Tooltip("Порог нажатия курка, ниже которого рисование не начинается.")]
     public float triggerThreshold = 0.1f;
+
+    [Min(0f)]
+    [Tooltip("Сколько секунд держать последнюю точку при кратком пропадании луча, чтобы линия не рвалась.")]
+    public float canvasMissGrace = 0.15f;
 
     [Header("Тест без VR")]
     [Tooltip("Разрешить рисование без рук и без VR: достаточно двигать DrawPoint. Перед проверкой в шлеме выключить.")]
@@ -46,13 +46,14 @@ public class Brush : MonoBehaviour
     private Vector2Int _previousPixel;
     private bool _hasPreviousPixel;
     private int _handContacts;
+    private float _lastCanvasHitTime;
     private readonly RaycastHit[] _rayHits = new RaycastHit[16];
 
     private void Awake()
     {
-        if (maxPixelJump <= 0f)
+        if (canvasMissGrace <= 0f)
         {
-            maxPixelJump = 96f;
+            canvasMissGrace = 0.15f;
         }
 
         if (!DrawTexture.brushes.Contains(this))
@@ -97,14 +98,35 @@ public class Brush : MonoBehaviour
         // 3. Рисовать можно рукой (VR) или в тестовом режиме без рук.
         bool handHeld = _handContacts > 0;
         bool canHoldBrush = testDrawWithoutHands || handHeld;
-        draw = canHoldBrush && triggerValue > triggerThreshold;
+        bool wantsDraw = canHoldBrush && triggerValue > triggerThreshold;
 
-        if (!draw || !canvasHit)
+        draw = wantsDraw && canvasHit;
+
+        if (!wantsDraw)
         {
-            draw = false;
             ClearStroke();
             return;
         }
+
+        if (!canvasHit)
+        {
+            // Краткий промах луча не должен рвать штрих: держим последнюю точку
+            // canvasMissGrace секунд. Если луч вернулся — линия соединит точки.
+            moved = false;
+            if (_hasPreviousPixel &&
+                Time.unscaledTime - _lastCanvasHitTime <= canvasMissGrace)
+            {
+                return;
+            }
+
+            ClearStroke();
+            return;
+        }
+
+        // Любое новое попадание всегда соединяем с предыдущей точкой.
+        // Никакого ограничения на длину прыжка: линия строится по формуле
+        // из DrawTexture между prePos и currPos.
+        _lastCanvasHitTime = Time.unscaledTime;
 
         if (!_hasPreviousPixel)
         {
@@ -113,17 +135,6 @@ public class Brush : MonoBehaviour
             pixleDelta.prePos = pixel;
             pixleDelta.currPos = pixel;
             moved = true; // первое попадание — ставим точку
-            return;
-        }
-
-        // Если пиксель внезапно улетел на другой край холста — это не линия,
-        // а потеря/скачок трекинга. Рвём штрих, иначе получится огромная линия.
-        if (Vector2Int.Distance(pixel, _previousPixel) > maxPixelJump)
-        {
-            _previousPixel = pixel;
-            pixleDelta.prePos = pixel;
-            pixleDelta.currPos = pixel;
-            moved = true;
             return;
         }
 
