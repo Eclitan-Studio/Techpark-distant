@@ -83,7 +83,7 @@ public class Brush : MonoBehaviour
             }
             else
             {
-                triggerValue = 1f;
+                triggerValue = 0f;
             }
         }
 
