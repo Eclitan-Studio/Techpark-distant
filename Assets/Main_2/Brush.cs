@@ -91,8 +91,10 @@ public class Brush : MonoBehaviour
         // isTouchedPaint теперь означает "луч реально попал в холст",
         // а не "рука коснулась кисти".
         Transform origin = rayOrigin != null ? rayOrigin : transform;
+
+        // В кисти направление рисования — зелёная ось (local up), а не синяя (forward).
         Vector2Int pixel;
-        bool canvasHit = TryGetCanvasPixel(origin.position, origin.forward, out pixel);
+        bool canvasHit = TryGetCanvasPixel(origin.position, origin.up, out pixel);
         isTouchedPaint = canvasHit ? 1 : 0;
 
         // 3. Рисовать можно рукой (VR) или в тестовом режиме без рук.
