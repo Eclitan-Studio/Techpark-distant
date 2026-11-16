@@ -10,8 +10,16 @@ using UnityEngine.XR.Interaction.Toolkit;
 /// </summary>
 public class GrabRayTestMode : MonoBehaviour
 {
-    [SerializeField] private bool testModeEnabled = true;
+    [Header("=== TEST MODE WITHOUT VR ===")]
+    [Tooltip("Включить тестовый режим. Наведи камеру на предмет и нажми G.")]
+    public bool testModeEnabled = true;
+
+    [Tooltip("Камера, которой игрок целится в тестовом режиме.")]
     [SerializeField] private Camera aimCamera;
+
+    [Tooltip("Рука, из которой рисуется тестовый луч. Если пусто, будет найдена RightHand/LeftHand.")]
+    [SerializeField] private Transform handRayOrigin;
+
     [SerializeField] private float maxDistance = 8f;
     [SerializeField] private float aimRadius = 0.2f;
     [SerializeField] private float pullDuration = 0.28f;
@@ -31,6 +39,16 @@ public class GrabRayTestMode : MonoBehaviour
     {
         if (aimCamera == null)
             aimCamera = Camera.main != null ? Camera.main : FindObjectOfType<Camera>();
+
+        if (handRayOrigin == null)
+        {
+            var rightHand = GameObject.FindGameObjectWithTag("RightHand");
+            var leftHand = GameObject.FindGameObjectWithTag("LeftHand");
+            if (rightHand != null)
+                handRayOrigin = rightHand.transform;
+            else if (leftHand != null)
+                handRayOrigin = leftHand.transform;
+        }
 
         line = GetComponent<LineRenderer>();
         if (line == null)
@@ -55,7 +73,11 @@ public class GrabRayTestMode : MonoBehaviour
     private void Update()
     {
         if (!testModeEnabled || aimCamera == null)
+        {
+            if (line != null)
+                line.enabled = false;
             return;
+        }
 
         UpdateHoverAndLine();
 
@@ -119,16 +141,25 @@ public class GrabRayTestMode : MonoBehaviour
         }
 
         // Keep a visible grey test ray even when nothing is hovered.
-        // Start it from a hand-like point below/right of the camera, not from
-        // the exact view axis, otherwise the line is hidden behind the camera
-        // center and looks like a single dot.
+        // The line starts from the actual hand/controller transform, not from
+        // the camera axis; a line exactly along the camera looks like a dot.
         line.enabled = true;
         line.startWidth = 0.012f;
         line.endWidth = 0.005f;
-        Vector3 handStart = origin
-            + aimCamera.transform.right * 0.18f
-            - aimCamera.transform.up * 0.14f
-            + direction * 0.25f;
+
+        Vector3 handStart;
+        if (handRayOrigin != null)
+        {
+            handStart = handRayOrigin.position + handRayOrigin.forward * 0.06f;
+        }
+        else
+        {
+            handStart = origin
+                + aimCamera.transform.right * 0.18f
+                - aimCamera.transform.up * 0.14f
+                + direction * 0.25f;
+        }
+
         line.SetPosition(0, handStart);
         line.SetPosition(1, endpoint);
         line.startColor = lineColor;
