@@ -54,8 +54,8 @@ public class GrabGravityOnRelease : MonoBehaviour
         if (body == null) return;
         body.isKinematic = true;
         body.useGravity = false;
-        body.velocity = Vector3.zero;
-        body.angularVelocity = Vector3.zero;
+        // Kinematic body velocity is unsupported; the body is moved
+        // through its Transform while held.
     }
 
     private void OnSelectExited(SelectExitEventArgs args)
