@@ -24,6 +24,10 @@ public class GrabGravityOnRelease : MonoBehaviour
         body.isKinematic = true;
         body.useGravity = true;
         grab.throwOnDetach = false;
+
+        // При захвате двигаем объект Transform-ом, а не физической
+        // скоростью: так он не «дрожит» и не падает, пока его держат.
+        grab.movementType = XRBaseInteractable.MovementType.Instantaneous;
     }
 
     private void OnEnable()
