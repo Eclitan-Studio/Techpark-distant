@@ -43,21 +43,21 @@ public class XRGrabRay : MonoBehaviour
             rayInteractor.attachTransform = pullAnchor;
 
         if (line == null)
-        {
             line = gameObject.AddComponent<LineRenderer>();
-            line.useWorldSpace = true;
-            line.positionCount = 2;
-            line.startWidth = 0.003f;
-            line.endWidth = 0.0015f;
-            line.numCapVertices = 4;
-            line.textureMode = LineTextureMode.Stretch;
-            line.startColor = lineColor;
-            line.endColor = lineColor;
 
-            Shader shader = Shader.Find("Sprites/Default");
-            if (shader != null)
-                line.material = new Material(shader);
-        }
+        line.useWorldSpace = true;
+        line.positionCount = 2;
+        line.startWidth = 0.003f;
+        line.endWidth = 0.0015f;
+        line.numCapVertices = 4;
+        line.textureMode = LineTextureMode.Stretch;
+        line.startColor = lineColor;
+        line.endColor = lineColor;
+        line.enabled = false;
+
+        Shader shader = Shader.Find("Sprites/Default");
+        if (shader != null)
+            line.material = new Material(shader);
     }
 
     private void OnEnable()
@@ -89,7 +89,7 @@ public class XRGrabRay : MonoBehaviour
             rayInteractor.interactablesHovered.Count > 0;
 
         bool directNear = directInteractor != null && directInteractor.hasHover;
-        line.enabled = hasTarget && !directNear;
+        line.enabled = hasTarget;
 
         if (hasTarget)
         {
