@@ -18,9 +18,11 @@ public class GrabGravityOnRelease : MonoBehaviour
         body = GetComponent<Rigidbody>();
         grab = GetComponent<XRGrabInteractable>();
 
-        // Use the same movement mode as the paint brush.
+        // Use the same movement mode as the paint brush. Throw remains on so
+        // the object keeps its release velocity and falls naturally after
+        // flying through the air.
         grab.movementType = XRBaseInteractable.MovementType.VelocityTracking;
-        grab.throwOnDetach = false;
+        grab.throwOnDetach = true;
 
         // Dynamic body, but frozen so overlapping scene colliders cannot
         // launch it before the player grabs it.
@@ -71,8 +73,8 @@ public class GrabGravityOnRelease : MonoBehaviour
         body.constraints = RigidbodyConstraints.None;
         body.isKinematic = false;
         body.useGravity = true;
-        body.velocity = Vector3.zero;
-        body.angularVelocity = Vector3.zero;
+        // Do not zero velocity here: XRGrabInteractable has already applied
+        // the throw velocity, so the object flies onward and then falls.
         body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
     }
 }
