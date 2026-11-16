@@ -1,0 +1,14 @@
+Guitar pluck audio credits
+==========================
+
+"Open nylon strings" by Kyster (freesound.org), CC BY 4.0
+Pack: https://freesound.org/people/Kyster/packs/7397/
+License: https://creativecommons.org/licenses/by/4.0/
+
+Source preview files:
+E2: https://cdn.freesound.org/previews/117/117677_646701-hq.mp3
+A2: https://cdn.freesound.org/previews/117/117673_646701-hq.mp3
+D3: https://cdn.freesound.org/previews/117/117676_646701-hq.mp3
+G3: https://cdn.freesound.org/previews/117/117678_646701-hq.mp3
+B3: https://cdn.freesound.org/previews/117/117674_646701-hq.mp3
+E4: https://cdn.freesound.org/previews/117/117679_646701-hq.mp3
