@@ -91,6 +91,11 @@ public class XRGrabRay : MonoBehaviour
             line.SetPosition(1, hit.point);
             line.startColor = lineColor;
             line.endColor = lineColor;
+
+            // Keep the future attach point at the ray hit until the grab
+            // starts, so the object flies from where the ray points.
+            if (!rayInteractor.hasSelection && pullAnchor != null)
+                pullAnchor.position = hit.point;
         }
 
         // Near objects should stay with the direct interactor; far objects
