@@ -37,6 +37,15 @@ public class Brush : MonoBehaviour
     [Tooltip("Сколько секунд держать последнюю точку при кратком пропадании луча, чтобы линия не рвалась.")]
     public float canvasMissGrace = 0.15f;
 
+    [Header("Палитра")]
+    [Min(0.01f)]
+    [Tooltip("Дальность луча до цветов палитры.")]
+    public float paletteRayDistance = 1.5f;
+
+    [Min(0.01f)]
+    [Tooltip("Сколько секунд держать кисть у цвета, прежде чем применить его.")]
+    public float paletteDwellTime = 1f;
+
     [Header("Тест без VR")]
     [Tooltip("Разрешить рисование без рук и без VR: достаточно двигать DrawPoint. Перед проверкой в шлеме выключить.")]
     public bool testDrawWithoutHands = false;
@@ -48,6 +57,11 @@ public class Brush : MonoBehaviour
     private bool _hasPreviousPixel;
     private int _handContacts;
     private float _lastCanvasHitTime;
+
+    private Color32 _pendingPaletteColor;
+    private bool _hasPaletteCandidate;
+    private float _paletteCandidateTime;
+
     private readonly RaycastHit[] _rayHits = new RaycastHit[16];
 
     private void Awake()
@@ -55,6 +69,16 @@ public class Brush : MonoBehaviour
         if (canvasMissGrace <= 0f)
         {
             canvasMissGrace = 0.15f;
+        }
+
+        if (paletteRayDistance <= 0f)
+        {
+            paletteRayDistance = 1.5f;
+        }
+
+        if (paletteDwellTime <= 0f)
+        {
+            paletteDwellTime = 1f;
         }
 
         if (!DrawTexture.brushes.Contains(this))
@@ -102,6 +126,17 @@ public class Brush : MonoBehaviour
         bool handHeld = _handContacts > 0;
         bool canHoldBrush = testDrawWithoutHands || handHeld;
         bool wantsDraw = canHoldBrush && triggerValue > triggerThreshold;
+
+        // Палитра работает отдельно от курка: достаточно подержать кисть
+        // зелёной осью у цвета около секунды.
+        if (canHoldBrush)
+        {
+            UpdatePalette(origin);
+        }
+        else
+        {
+            ResetPaletteCandidate();
+        }
 
         draw = wantsDraw && canvasHit;
 
@@ -153,6 +188,82 @@ public class Brush : MonoBehaviour
         }
 
         _previousPixel = pixel;
+    }
+
+    private void UpdatePalette(Transform origin)
+    {
+        Vector3 direction = origin.up;
+        Ray ray = new Ray(origin.position - direction * 0.02f, direction);
+
+        int hitCount = Physics.RaycastNonAlloc(
+            ray,
+            _rayHits,
+            paletteRayDistance,
+            raycastMask,
+            QueryTriggerInteraction.Collide);
+
+        int nearestIndex = -1;
+        float nearestDistance = float.MaxValue;
+
+        for (int i = 0; i < hitCount; i++)
+        {
+            RaycastHit hit = _rayHits[i];
+            if (ShouldIgnore(hit.collider)) continue;
+
+            if (hit.distance < nearestDistance)
+            {
+                nearestIndex = i;
+                nearestDistance = hit.distance;
+            }
+        }
+
+        if (nearestIndex < 0)
+        {
+            ResetPaletteCandidate();
+            return;
+        }
+
+        RaycastHit paletteHit = _rayHits[nearestIndex];
+        if (!paletteHit.collider.CompareTag("Palette"))
+        {
+            ResetPaletteCandidate();
+            return;
+        }
+
+        MeshRenderer paletteRenderer = paletteHit.collider.GetComponent<MeshRenderer>();
+        if (paletteRenderer == null)
+        {
+            paletteRenderer = paletteHit.collider.GetComponentInParent<MeshRenderer>();
+        }
+
+        if (paletteRenderer == null || paletteRenderer.sharedMaterial == null)
+        {
+            ResetPaletteCandidate();
+            return;
+        }
+
+        Color32 paletteColor = paletteRenderer.sharedMaterial.color;
+
+        if (!_hasPaletteCandidate ||
+            _pendingPaletteColor.r != paletteColor.r ||
+            _pendingPaletteColor.g != paletteColor.g ||
+            _pendingPaletteColor.b != paletteColor.b ||
+            _pendingPaletteColor.a != paletteColor.a)
+        {
+            _pendingPaletteColor = paletteColor;
+            _paletteCandidateTime = Time.unscaledTime;
+            _hasPaletteCandidate = true;
+        }
+
+        if (Time.unscaledTime - _paletteCandidateTime >= paletteDwellTime)
+        {
+            color = paletteColor;
+        }
+    }
+
+    private void ResetPaletteCandidate()
+    {
+        _hasPaletteCandidate = false;
     }
 
     private void ClearStroke()
@@ -363,15 +474,6 @@ public class Brush : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Palette") && !isEraser)
-        {
-            MeshRenderer palette = other.transform.GetComponent<MeshRenderer>();
-            if (palette != null)
-            {
-                color = palette.material.color;
-            }
-        }
-
         if (other.CompareTag("RightHand"))
         {
             if (_handContacts == 0)

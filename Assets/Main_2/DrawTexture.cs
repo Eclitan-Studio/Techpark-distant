@@ -42,26 +42,34 @@ public class DrawTexture : MonoBehaviour
             Vector2Int prePos = brush.pixleDelta.prePos;
             Vector2Int currPos = brush.pixleDelta.currPos;
             Color32 color = brush.color;
-            float r = brush.size;
-            float a = prePos.x;
-            float b = prePos.y;
-            float c = currPos.x;
-            float d = currPos.y;
+            float r = Mathf.Max(1f, brush.size);
 
-            float k = (a - c == 0) ? 99999 : (b - d) / (a - c);
-            float z = b - k * a;
-            for (int x = (int)(Mathf.Min(a, c) - r); x < Mathf.Max(a, c) + r; x++) 
+            // Расстояние от пикселя до отрезка prePos->currPos.
+            // В отличие от старой формулы с k/z, этот вариант не оставляет
+            // пропусков ни на вертикальных, ни на крутых, ни на длинных отрезках.
+            Vector2 a = new Vector2(prePos.x, prePos.y);
+            Vector2 b = new Vector2(currPos.x, currPos.y);
+            Vector2 ab = b - a;
+            float lenSq = ab.sqrMagnitude;
+
+            int minX = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(a.x, b.x) - r));
+            int maxX = Mathf.Min(texture.width - 1, Mathf.CeilToInt(Mathf.Max(a.x, b.x) + r));
+            int minY = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(a.y, b.y) - r));
+            int maxY = Mathf.Min(texture.height - 1, Mathf.CeilToInt(Mathf.Max(a.y, b.y) + r));
+
+            for (int x = minX; x <= maxX; x++)
             {
-                if (x > 1023 || x < 0) continue;
-                for (int y = (int)(Mathf.Min(b, d) - r); y < Mathf.Max(b, d) + r; y++)
+                for (int y = minY; y <= maxY; y++)
                 {
-                    if (y > 1023 || y < 0) continue;
-                    float W = (a + c) + k * (b + d) - 2 * (y * k + x);
-                    bool line1 = (k * x + z - y) * (k * x + z - y) < r * r * (k * k + 1);
-                    bool line2 = W * W <= ((a - c) * (a - c) + (b - d) * (b - d)) * (k * k + 1);
-                    bool circle1 = (x - a) * (x - a) + (y - b) * (y - b) <= r * r;
-                    bool circle2 = (x - c) * (x - c) + (y - d) * (y - d) <= r * r;
-                    if ((line1 && line2) || circle1 || circle2) texture.SetPixel(x, y, color);
+                    Vector2 p = new Vector2(x, y);
+                    float t = lenSq > 0.0001f
+                        ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / lenSq)
+                        : 0f;
+                    Vector2 closest = a + ab * t;
+                    if ((p - closest).sqrMagnitude <= r * r)
+                    {
+                        texture.SetPixel(x, y, color);
+                    }
                 }
             }
         }
