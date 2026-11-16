@@ -16228,12 +16228,12 @@ MonoBehaviour:
   pluckCooldown: 0.25
   minHandSpeed: 0.12
   stringLocalX:
-  - 0.069
-  - 0.056
-  - 0.043
-  - 0.027
-  - 0.01
   - -0.005
+  - 0.01
+  - 0.027
+  - 0.043
+  - 0.056
+  - 0.069
 --- !u!65 &1222923810
 BoxCollider:
   m_ObjectHideFlags: 0

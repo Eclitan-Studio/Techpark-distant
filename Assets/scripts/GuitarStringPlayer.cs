@@ -24,8 +24,8 @@ public class GuitarStringPlayer : MonoBehaviour
     [Min(0f)] public float minHandSpeed = 0.12f;
 
     [Header("String layout")]
-    [Tooltip("Local X position of each string. Same order as openStringClips (E4 -> E2, descending local X).")]
-    [SerializeField] private float[] stringLocalX = { 0.069f, 0.056f, 0.043f, 0.027f, 0.010f, -0.005f };
+    [Tooltip("Local X position of each string. Same order as openStringClips (E4 -> E2, ascending local X).")]
+    [SerializeField] private float[] stringLocalX = { -0.005f, 0.010f, 0.027f, 0.043f, 0.056f, 0.069f };
 
     private float lastPluckTime = -10f;
 
