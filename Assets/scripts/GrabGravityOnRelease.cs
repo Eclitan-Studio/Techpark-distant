@@ -57,10 +57,20 @@ public class GrabGravityOnRelease : MonoBehaviour
         if (body == null) return;
 
         body.constraints = RigidbodyConstraints.None;
-        body.isKinematic = false;
         body.useGravity = false;
-        body.velocity = Vector3.zero;
-        body.angularVelocity = Vector3.zero;
+
+        // Far grabs use Instantaneous movement while the object is pulled to
+        // the hand. Keeping the body kinematic prevents it from overshooting
+        // and flying through the player.
+        bool instantaneous = grab != null &&
+            grab.movementType == XRBaseInteractable.MovementType.Instantaneous;
+        body.isKinematic = instantaneous;
+
+        if (!instantaneous)
+        {
+            body.velocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+        }
     }
 
     private void OnSelectExited(SelectExitEventArgs args)
@@ -76,5 +86,9 @@ public class GrabGravityOnRelease : MonoBehaviour
         // Do not zero velocity here: XRGrabInteractable has already applied
         // the throw velocity, so the object flies onward and then falls.
         body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+
+        // The next grab should use normal velocity tracking again.
+        if (grab != null)
+            grab.movementType = XRBaseInteractable.MovementType.VelocityTracking;
     }
 }
