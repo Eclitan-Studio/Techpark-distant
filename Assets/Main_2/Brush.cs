@@ -312,7 +312,8 @@ public class Brush : MonoBehaviour
     {
         _hasPreviousPixel = false;
         moved = false;
-        pendingSegments.Clear();
+        // Уже нарисованные сегменты не выбрасываем: DrawTexture
+        // заберёт их даже если курок отпустили в этом же кадре.
     }
 
     private bool TryGetCanvasPixel(Vector3 origin, Vector3 direction, out Vector2Int pixel)
