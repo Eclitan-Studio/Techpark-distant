@@ -38,9 +38,9 @@ public class GrabRayTestMode : MonoBehaviour
 
         line.useWorldSpace = true;
         line.positionCount = 2;
-        line.startWidth = 0.003f;
-        line.endWidth = 0.0015f;
-        line.numCapVertices = 4;
+        line.startWidth = 0.012f;
+        line.endWidth = 0.005f;
+        line.numCapVertices = 6;
         line.textureMode = LineTextureMode.Stretch;
         line.startColor = lineColor;
         line.endColor = lineColor;
@@ -119,8 +119,17 @@ public class GrabRayTestMode : MonoBehaviour
         }
 
         // Keep a visible grey test ray even when nothing is hovered.
+        // Start it from a hand-like point below/right of the camera, not from
+        // the exact view axis, otherwise the line is hidden behind the camera
+        // center and looks like a single dot.
         line.enabled = true;
-        line.SetPosition(0, origin + direction * 0.2f);
+        line.startWidth = 0.012f;
+        line.endWidth = 0.005f;
+        Vector3 handStart = origin
+            + aimCamera.transform.right * 0.18f
+            - aimCamera.transform.up * 0.14f
+            + direction * 0.25f;
+        line.SetPosition(0, handStart);
         line.SetPosition(1, endpoint);
         line.startColor = lineColor;
         line.endColor = lineColor;

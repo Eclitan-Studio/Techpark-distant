@@ -9963,7 +9963,7 @@ MonoBehaviour:
   pullAnchor: {fileID: 593574498}
   line: {fileID: 705759078}
   pullDuration: 0.28
-  lineColor: {r: 0.55, g: 0.55, b: 0.55, a: 0.9}
+  lineColor: {r: 0.72, g: 0.72, b: 0.72, a: 1}
 --- !u!114 &705759077
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10148,7 +10148,7 @@ LineRenderer:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 0.003
+        value: 0.008
         inSlope: 0
         outSlope: 0
         tangentMode: 0
@@ -10157,7 +10157,7 @@ LineRenderer:
         outWeight: 0.33333334
       - serializedVersion: 3
         time: 1
-        value: 0.0015
+        value: 0.003
         inSlope: 0
         outSlope: 0
         tangentMode: 0
@@ -10169,8 +10169,8 @@ LineRenderer:
       m_RotationOrder: 4
     colorGradient:
       serializedVersion: 2
-      key0: {r: 0.54901963, g: 0.54901963, b: 0.54901963, a: 0.9019608}
-      key1: {r: 0.54901963, g: 0.54901963, b: 0.54901963, a: 0.9019608}
+      key0: {r: 0.72156864, g: 0.72156864, b: 0.72156864, a: 1}
+      key1: {r: 0.72156864, g: 0.72156864, b: 0.72156864, a: 1}
       key2: {r: 0, g: 0, b: 0, a: 0}
       key3: {r: 0, g: 0, b: 0, a: 0}
       key4: {r: 0, g: 0, b: 0, a: 0}
@@ -10684,7 +10684,7 @@ MonoBehaviour:
   pullAnchor: {fileID: 891109559}
   line: {fileID: 776916224}
   pullDuration: 0.28
-  lineColor: {r: 0.55, g: 0.55, b: 0.55, a: 0.9}
+  lineColor: {r: 0.72, g: 0.72, b: 0.72, a: 1}
 --- !u!114 &776916223
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10869,7 +10869,7 @@ LineRenderer:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 0.003
+        value: 0.008
         inSlope: 0
         outSlope: 0
         tangentMode: 0
@@ -10878,7 +10878,7 @@ LineRenderer:
         outWeight: 0.33333334
       - serializedVersion: 3
         time: 1
-        value: 0.0015
+        value: 0.003
         inSlope: 0
         outSlope: 0
         tangentMode: 0
@@ -10890,8 +10890,8 @@ LineRenderer:
       m_RotationOrder: 4
     colorGradient:
       serializedVersion: 2
-      key0: {r: 0.54901963, g: 0.54901963, b: 0.54901963, a: 0.9019608}
-      key1: {r: 0.54901963, g: 0.54901963, b: 0.54901963, a: 0.9019608}
+      key0: {r: 0.72156864, g: 0.72156864, b: 0.72156864, a: 1}
+      key1: {r: 0.72156864, g: 0.72156864, b: 0.72156864, a: 1}
       key2: {r: 0, g: 0, b: 0, a: 0}
       key3: {r: 0, g: 0, b: 0, a: 0}
       key4: {r: 0, g: 0, b: 0, a: 0}
@@ -71728,7 +71728,7 @@ MonoBehaviour:
   aimRadius: 0.2
   pullDuration: 0.28
   holdOffset: {x: 0, y: -0.12, z: 0.45}
-  lineColor: {r: 0.55, g: 0.55, b: 0.55, a: 0.9}
+  lineColor: {r: 0.72, g: 0.72, b: 0.72, a: 1}
 --- !u!1 &6747528550451453044
 GameObject:
   m_ObjectHideFlags: 0

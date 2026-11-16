@@ -15,7 +15,7 @@ public class XRGrabRay : MonoBehaviour
     [SerializeField] private Transform pullAnchor;
     [SerializeField] private LineRenderer line;
     [SerializeField] private float pullDuration = 0.28f;
-    [SerializeField] private Color lineColor = new Color(0.55f, 0.55f, 0.55f, 0.9f);
+    [SerializeField] private Color lineColor = new Color(0.72f, 0.72f, 0.72f, 1f);
 
     private Coroutine pullRoutine;
     private XRGrabInteractable pendingGrab;
@@ -47,9 +47,9 @@ public class XRGrabRay : MonoBehaviour
 
         line.useWorldSpace = true;
         line.positionCount = 2;
-        line.startWidth = 0.003f;
-        line.endWidth = 0.0015f;
-        line.numCapVertices = 4;
+        line.startWidth = 0.008f;
+        line.endWidth = 0.003f;
+        line.numCapVertices = 6;
         line.textureMode = LineTextureMode.Stretch;
         line.startColor = lineColor;
         line.endColor = lineColor;
@@ -96,6 +96,8 @@ public class XRGrabRay : MonoBehaviour
             Transform origin = rayInteractor.rayOriginTransform != null
                 ? rayInteractor.rayOriginTransform
                 : transform;
+            line.startWidth = 0.008f;
+            line.endWidth = 0.003f;
             line.SetPosition(0, origin.position);
             line.SetPosition(1, hit.point);
             line.startColor = lineColor;
