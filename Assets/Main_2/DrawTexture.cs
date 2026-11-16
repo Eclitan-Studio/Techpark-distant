@@ -38,42 +38,46 @@ public class DrawTexture : MonoBehaviour
         foreach(Brush brush in brushes)
         {
             if (brush == null) continue;
-            if (!brush.moved || !brush.draw) continue;
-            Vector2Int prePos = brush.pixleDelta.prePos;
-            Vector2Int currPos = brush.pixleDelta.currPos;
-            Color32 color = brush.color;
-            float r = Mathf.Max(1f, brush.size);
 
-            // Расстояние от пикселя до отрезка prePos->currPos.
-            // В отличие от старой формулы с k/z, этот вариант не оставляет
-            // пропусков ни на вертикальных, ни на крутых, ни на длинных отрезках.
-            Vector2 a = new Vector2(prePos.x, prePos.y);
-            Vector2 b = new Vector2(currPos.x, currPos.y);
-            Vector2 ab = b - a;
-            float lenSq = ab.sqrMagnitude;
-
-            int minX = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(a.x, b.x) - r));
-            int maxX = Mathf.Min(texture.width - 1, Mathf.CeilToInt(Mathf.Max(a.x, b.x) + r));
-            int minY = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(a.y, b.y) - r));
-            int maxY = Mathf.Min(texture.height - 1, Mathf.CeilToInt(Mathf.Max(a.y, b.y) + r));
-
-            for (int x = minX; x <= maxX; x++)
+            // Забираем ВСЕ накопленные отрезки, а не только последний.
+            // Даже если кисть успела сделать несколько быстрых перемещений
+            // между кадрами отрисовки, ни один отрезок не потеряется.
+            while (brush.pendingSegments.Count > 0)
             {
-                for (int y = minY; y <= maxY; y++)
-                {
-                    Vector2 p = new Vector2(x, y);
-                    float t = lenSq > 0.0001f
-                        ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / lenSq)
-                        : 0f;
-                    Vector2 closest = a + ab * t;
-                    if ((p - closest).sqrMagnitude <= r * r)
-                    {
-                        texture.SetPixel(x, y, color);
-                    }
-                }
+                DrawSegment(brush.pendingSegments.Dequeue());
             }
         }
         texture.Apply();
+    }
+
+    private void DrawSegment(Brush.StrokeSegment segment)
+    {
+        Vector2 a = new Vector2(segment.from.x, segment.from.y);
+        Vector2 b = new Vector2(segment.to.x, segment.to.y);
+        Vector2 ab = b - a;
+        float lenSq = ab.sqrMagnitude;
+        float r = Mathf.Max(1f, segment.size);
+
+        int minX = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(a.x, b.x) - r));
+        int maxX = Mathf.Min(texture.width - 1, Mathf.CeilToInt(Mathf.Max(a.x, b.x) + r));
+        int minY = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(a.y, b.y) - r));
+        int maxY = Mathf.Min(texture.height - 1, Mathf.CeilToInt(Mathf.Max(a.y, b.y) + r));
+
+        for (int x = minX; x <= maxX; x++)
+        {
+            for (int y = minY; y <= maxY; y++)
+            {
+                Vector2 p = new Vector2(x, y);
+                float t = lenSq > 0.0001f
+                    ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / lenSq)
+                    : 0f;
+                Vector2 closest = a + ab * t;
+                if ((p - closest).sqrMagnitude <= r * r)
+                {
+                    texture.SetPixel(x, y, segment.color);
+                }
+            }
+        }
     }
 
     private static void EnsureBrushes()

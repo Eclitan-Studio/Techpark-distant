@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using UnityEngine.XR.Interaction.Toolkit;
 
 [DefaultExecutionOrder(-100)]
 public class Brush : MonoBehaviour
@@ -35,7 +37,7 @@ public class Brush : MonoBehaviour
 
     [Min(0f)]
     [Tooltip("Сколько секунд держать последнюю точку при кратком пропадании луча, чтобы линия не рвалась.")]
-    public float canvasMissGrace = 0.15f;
+    public float canvasMissGrace = 0.5f;
 
     [Header("Палитра")]
     [Min(0.01f)]
@@ -46,12 +48,28 @@ public class Brush : MonoBehaviour
     [Tooltip("Сколько секунд держать кисть у цвета, прежде чем применить его.")]
     public float paletteDwellTime = 1f;
 
+    [Min(0.005f)]
+    [Tooltip("Радиус широкого луча для попадания по маленьким шарикам палитры.")]
+    public float paletteRayRadius = 0.035f;
+
     [Header("Тест без VR")]
     [Tooltip("Разрешить рисование без рук и без VR: достаточно двигать DrawPoint. Перед проверкой в шлеме выключить.")]
     public bool testDrawWithoutHands = false;
 
     [Tooltip("Слои, по которым ищем холст. По умолчанию все; можно оставить только слой холста.")]
     public LayerMask raycastMask = ~0;
+
+    public struct StrokeSegment
+    {
+        public Vector2Int from;
+        public Vector2Int to;
+        public Color32 color;
+        public float size;
+    }
+
+    // Все новые отрезки складываем в очередь. DrawTexture забирает их
+    // независимо от того, в каком порядке Unity вызвала Update у скриптов.
+    public readonly Queue<StrokeSegment> pendingSegments = new Queue<StrokeSegment>();
 
     private Vector2Int _previousPixel;
     private bool _hasPreviousPixel;
@@ -62,13 +80,15 @@ public class Brush : MonoBehaviour
     private bool _hasPaletteCandidate;
     private float _paletteCandidateTime;
 
+    private XRGrabInteractable _brushGrab;
+
     private readonly RaycastHit[] _rayHits = new RaycastHit[16];
 
     private void Awake()
     {
         if (canvasMissGrace <= 0f)
         {
-            canvasMissGrace = 0.15f;
+            canvasMissGrace = 0.5f;
         }
 
         if (paletteRayDistance <= 0f)
@@ -80,6 +100,13 @@ public class Brush : MonoBehaviour
         {
             paletteDwellTime = 1f;
         }
+
+        if (paletteRayRadius <= 0f)
+        {
+            paletteRayRadius = 0.035f;
+        }
+
+        _brushGrab = GetComponentInParent<XRGrabInteractable>();
 
         if (!DrawTexture.brushes.Contains(this))
         {
@@ -122,9 +149,11 @@ public class Brush : MonoBehaviour
         bool canvasHit = TryGetCanvasPixel(origin.position, origin.up, out pixel);
         isTouchedPaint = canvasHit ? 1 : 0;
 
-        // 3. Рисовать можно рукой (VR) или в тестовом режиме без рук.
+        // 3. Рисовать можно рукой (VR), захваченной XRGrab-кистью
+        // или в тестовом режиме без рук.
         bool handHeld = _handContacts > 0;
-        bool canHoldBrush = testDrawWithoutHands || handHeld;
+        bool grabHeld = _brushGrab != null && _brushGrab.isSelected;
+        bool canHoldBrush = testDrawWithoutHands || handHeld || grabHeld;
         bool wantsDraw = canHoldBrush && triggerValue > triggerThreshold;
 
         // Палитра работает отдельно от курка: достаточно подержать кисть
@@ -172,7 +201,14 @@ public class Brush : MonoBehaviour
             _previousPixel = pixel;
             pixleDelta.prePos = pixel;
             pixleDelta.currPos = pixel;
-            moved = true; // первое попадание — ставим точку
+            moved = true;
+            pendingSegments.Enqueue(new StrokeSegment
+            {
+                from = pixel,
+                to = pixel,
+                color = color,
+                size = size
+            });
             return;
         }
 
@@ -181,6 +217,13 @@ public class Brush : MonoBehaviour
             pixleDelta.prePos = _previousPixel;
             pixleDelta.currPos = pixel;
             moved = true;
+            pendingSegments.Enqueue(new StrokeSegment
+            {
+                from = _previousPixel,
+                to = pixel,
+                color = color,
+                size = size
+            });
         }
         else
         {
@@ -195,8 +238,11 @@ public class Brush : MonoBehaviour
         Vector3 direction = origin.up;
         Ray ray = new Ray(origin.position - direction * 0.02f, direction);
 
-        int hitCount = Physics.RaycastNonAlloc(
+        // Широкий луч: маленькие цветные шарики палитры иначе легко
+        // проскакивают между кадрами движения кисти.
+        int hitCount = Physics.SphereCastNonAlloc(
             ray,
+            paletteRayRadius,
             _rayHits,
             paletteRayDistance,
             raycastMask,
@@ -209,6 +255,7 @@ public class Brush : MonoBehaviour
         {
             RaycastHit hit = _rayHits[i];
             if (ShouldIgnore(hit.collider)) continue;
+            if (!hit.collider.CompareTag("Palette")) continue;
 
             if (hit.distance < nearestDistance)
             {
@@ -224,11 +271,6 @@ public class Brush : MonoBehaviour
         }
 
         RaycastHit paletteHit = _rayHits[nearestIndex];
-        if (!paletteHit.collider.CompareTag("Palette"))
-        {
-            ResetPaletteCandidate();
-            return;
-        }
 
         MeshRenderer paletteRenderer = paletteHit.collider.GetComponent<MeshRenderer>();
         if (paletteRenderer == null)
@@ -270,6 +312,7 @@ public class Brush : MonoBehaviour
     {
         _hasPreviousPixel = false;
         moved = false;
+        pendingSegments.Clear();
     }
 
     private bool TryGetCanvasPixel(Vector3 origin, Vector3 direction, out Vector2Int pixel)

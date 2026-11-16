@@ -398,7 +398,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -1168,7 +1168,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -1539,7 +1539,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -1757,7 +1757,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -1975,7 +1975,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -2726,7 +2726,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -3029,7 +3029,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -3655,7 +3655,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -4160,7 +4160,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -4378,7 +4378,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -4664,7 +4664,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -6610,7 +6610,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -6913,7 +6913,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -7258,7 +7258,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -7476,7 +7476,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -8069,7 +8069,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -8287,7 +8287,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -8868,7 +8868,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -10081,7 +10081,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -10337,7 +10337,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -11144,7 +11144,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -11506,7 +11506,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -11954,7 +11954,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -12782,7 +12782,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -13006,7 +13006,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -13872,7 +13872,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -14670,7 +14670,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -14938,7 +14938,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -15322,7 +15322,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -15939,7 +15939,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -16745,7 +16745,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -17377,7 +17377,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -17838,7 +17838,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -18347,7 +18347,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -18889,7 +18889,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -20089,7 +20089,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -20751,7 +20751,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -21078,7 +21078,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -21993,7 +21993,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -22364,7 +22364,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -23949,7 +23949,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -24468,7 +24468,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -25667,9 +25667,10 @@ MonoBehaviour:
   rayDistance: 10
   canvasHalfSize: 0.75
   triggerThreshold: 0.1
-  canvasMissGrace: 0.15
+  canvasMissGrace: 0.5
   paletteRayDistance: 1.5
   paletteDwellTime: 1
+  paletteRayRadius: 0.035
   testDrawWithoutHands: 0
   raycastMask:
     serializedVersion: 2
@@ -43178,9 +43179,10 @@ MonoBehaviour:
   rayDistance: 10
   canvasHalfSize: 0.75
   triggerThreshold: 0.1
-  canvasMissGrace: 0.15
+  canvasMissGrace: 0.5
   paletteRayDistance: 1.5
   paletteDwellTime: 1
+  paletteRayRadius: 0.035
   testDrawWithoutHands: 0
   raycastMask:
     serializedVersion: 2
@@ -45769,9 +45771,10 @@ MonoBehaviour:
   rayDistance: 10
   canvasHalfSize: 0.75
   triggerThreshold: 0.1
-  canvasMissGrace: 0.15
+  canvasMissGrace: 0.5
   paletteRayDistance: 1.5
   paletteDwellTime: 1
+  paletteRayRadius: 0.035
   testDrawWithoutHands: 0
   raycastMask:
     serializedVersion: 2
@@ -49401,9 +49404,10 @@ MonoBehaviour:
   rayDistance: 10
   canvasHalfSize: 0.75
   triggerThreshold: 0.1
-  canvasMissGrace: 0.15
+  canvasMissGrace: 0.5
   paletteRayDistance: 1.5
   paletteDwellTime: 1
+  paletteRayRadius: 0.035
   testDrawWithoutHands: 0
   raycastMask:
     serializedVersion: 2
@@ -52375,7 +52379,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -70818,7 +70822,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
@@ -74735,9 +74739,10 @@ MonoBehaviour:
   rayDistance: 10
   canvasHalfSize: 0.75
   triggerThreshold: 0.1
-  canvasMissGrace: 0.15
+  canvasMissGrace: 0.5
   paletteRayDistance: 1.5
   paletteDwellTime: 1
+  paletteRayRadius: 0.035
   testDrawWithoutHands: 0
   raycastMask:
     serializedVersion: 2
@@ -79371,7 +79376,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_InteractionManager: {fileID: 0}
+  m_InteractionManager: {fileID: 5648672014980468097}
   m_Colliders: []
   m_InteractionLayerMask:
     serializedVersion: 2
