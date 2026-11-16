@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit;
 
 /// <summary>
 /// Plays a random synthesized guitar string when a VR hand or a brush
@@ -53,6 +54,9 @@ public class GuitarStringPlayer : MonoBehaviour
         if (other == null) return false;
         if (other.CompareTag("LeftHand") || other.CompareTag("RightHand")) return true;
         if (other.GetComponentInParent<Brush>() != null) return true;
+        // На случай, если у конкретной модели рук нет тегов LeftHand/RightHand:
+        // любой коллайдер внутри XR-контроллера тоже считается рукой.
+        if (other.GetComponentInParent<XRBaseInteractor>() != null) return true;
         return false;
     }
 
