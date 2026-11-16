@@ -66,6 +66,8 @@ public class XRGrabRay : MonoBehaviour
         {
             rayInteractor.selectEntered.AddListener(OnSelected);
             rayInteractor.selectExited.AddListener(OnSelectExited);
+            rayInteractor.hoverEntered.AddListener(OnHoverEntered);
+            rayInteractor.hoverExited.AddListener(OnHoverExited);
         }
     }
 
@@ -75,7 +77,29 @@ public class XRGrabRay : MonoBehaviour
         {
             rayInteractor.selectEntered.RemoveListener(OnSelected);
             rayInteractor.selectExited.RemoveListener(OnSelectExited);
+            rayInteractor.hoverEntered.RemoveListener(OnHoverEntered);
+            rayInteractor.hoverExited.RemoveListener(OnHoverExited);
         }
+    }
+
+    private void OnHoverEntered(HoverEnterEventArgs args)
+    {
+        var grab = args.interactableObject as XRGrabInteractable;
+        if (grab == null)
+            return;
+
+        RestorePendingMovement();
+        pendingGrab = grab;
+        // Set the movement mode before the select action can start the grab.
+        pendingGrab.movementType = XRBaseInteractable.MovementType.Instantaneous;
+    }
+
+    private void OnHoverExited(HoverExitEventArgs args)
+    {
+        if (rayInteractor != null && rayInteractor.hasSelection)
+            return;
+
+        RestorePendingMovement();
     }
 
     private void Update()
@@ -84,9 +108,12 @@ public class XRGrabRay : MonoBehaviour
             return;
 
         RaycastHit hit;
-        bool hasTarget =
-            rayInteractor.TryGetCurrent3DRaycastHit(out hit) &&
-            rayInteractor.interactablesHovered.Count > 0;
+        bool hasHit = rayInteractor.TryGetCurrent3DRaycastHit(out hit);
+        XRGrabInteractable hitGrab = null;
+        if (hasHit && hit.collider != null)
+            hitGrab = hit.collider.GetComponentInParent<XRGrabInteractable>();
+
+        bool hasTarget = hasHit && (hitGrab != null || rayInteractor.interactablesHovered.Count > 0);
 
         bool directNear = directInteractor != null && directInteractor.hasHover;
         line.enabled = hasTarget;
@@ -108,16 +135,12 @@ public class XRGrabRay : MonoBehaviour
             if (!rayInteractor.hasSelection && pullAnchor != null)
                 pullAnchor.position = hit.point;
 
-            if (!directNear && !rayInteractor.hasSelection)
+            if (!directNear && !rayInteractor.hasSelection && hitGrab != null)
             {
-                var hoveredGrab = hit.collider != null
-                    ? hit.collider.GetComponentInParent<XRGrabInteractable>()
-                    : null;
-
-                if (hoveredGrab != null && hoveredGrab != pendingGrab)
+                if (hitGrab != pendingGrab)
                 {
                     RestorePendingMovement();
-                    pendingGrab = hoveredGrab;
+                    pendingGrab = hitGrab;
                     // The object is far away; an instantaneous hold makes the
                     // pull follow the anchor exactly and stop in the hand.
                     pendingGrab.movementType = XRBaseInteractable.MovementType.Instantaneous;
