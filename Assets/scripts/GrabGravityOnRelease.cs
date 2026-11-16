@@ -2,9 +2,9 @@ using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 
 /// <summary>
-/// Keeps an object stable until it is grabbed, then lets gravity act on it
-/// after release. This prevents overlapping scene colliders from launching
-/// objects at the start of Play Mode while still giving them normal gravity.
+/// Keeps an object stable until it is grabbed, then gives it normal gravity
+/// after release. The Rigidbody stays dynamic (like the paint brush setup),
+/// but position/rotation are frozen until a grab starts.
 /// </summary>
 [RequireComponent(typeof(Rigidbody))]
 [RequireComponent(typeof(XRGrabInteractable))]
@@ -18,16 +18,17 @@ public class GrabGravityOnRelease : MonoBehaviour
         body = GetComponent<Rigidbody>();
         grab = GetComponent<XRGrabInteractable>();
 
-        // The object is kinematic on scene start, so gravity cannot pull it
-        // through/into neighbouring colliders. Gravity is still enabled and
-        // is used as soon as the object is released after a grab.
-        body.isKinematic = true;
-        body.useGravity = true;
+        // Use the same movement mode as the paint brush.
+        grab.movementType = XRBaseInteractable.MovementType.VelocityTracking;
         grab.throwOnDetach = false;
 
-        // При захвате двигаем объект Transform-ом, а не физической
-        // скоростью: так он не «дрожит» и не падает, пока его держат.
-        grab.movementType = XRBaseInteractable.MovementType.Instantaneous;
+        // Dynamic body, but frozen so overlapping scene colliders cannot
+        // launch it before the player grabs it.
+        body.isKinematic = false;
+        body.useGravity = true;
+        body.constraints = RigidbodyConstraints.FreezeAll;
+        body.interpolation = RigidbodyInterpolation.Interpolate;
+        body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
     }
 
     private void OnEnable()
@@ -52,22 +53,22 @@ public class GrabGravityOnRelease : MonoBehaviour
     private void OnSelectEntered(SelectEnterEventArgs args)
     {
         if (body == null) return;
-        body.isKinematic = true;
+
+        body.constraints = RigidbodyConstraints.None;
+        body.isKinematic = false;
         body.useGravity = false;
-        // Kinematic body velocity is unsupported; the body is moved
-        // through its Transform while held.
+        body.velocity = Vector3.zero;
+        body.angularVelocity = Vector3.zero;
     }
 
     private void OnSelectExited(SelectExitEventArgs args)
     {
         if (body == null) return;
 
-        // При захвате двумя руками не включаем физику, пока предмет
-        // всё ещё удерживается вторым интерактором.
+        // При захвате двумя руками ждём, пока предмет не отпустят полностью.
         if (grab != null && grab.isSelected) return;
 
-        // Drop with gravity, but without inheriting an accidental explosion
-        // velocity from the physics frame in which the object was released.
+        body.constraints = RigidbodyConstraints.None;
         body.isKinematic = false;
         body.useGravity = true;
         body.velocity = Vector3.zero;
