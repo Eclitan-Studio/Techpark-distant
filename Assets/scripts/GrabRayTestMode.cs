@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
@@ -15,7 +16,7 @@ public class GrabRayTestMode : MonoBehaviour
     [SerializeField] private float aimRadius = 0.2f;
     [SerializeField] private float pullDuration = 0.28f;
     [SerializeField] private Vector3 holdOffset = new Vector3(0f, -0.12f, 0.45f);
-    [SerializeField] private Color lineColor = new Color(0.55f, 0.55f, 0.55f, 0.9f);
+    [SerializeField] private Color lineColor = new Color(0.72f, 0.72f, 0.72f, 1f);
 
     private LineRenderer line;
     private XRGrabInteractable hoveredGrab;
@@ -78,36 +79,51 @@ public class GrabRayTestMode : MonoBehaviour
     {
         hoveredGrab = null;
 
-        RaycastHit hit;
-        bool hasHit = Physics.SphereCast(
-            aimCamera.transform.position,
+        Vector3 origin = aimCamera.transform.position;
+        Vector3 direction = aimCamera.transform.forward;
+        Vector3 endpoint = origin + direction * maxDistance;
+
+        // SphereCastAll is important here: a single SphereCast is stopped by
+        // the player's own CharacterController before it can reach a prop.
+        RaycastHit[] hits = Physics.SphereCastAll(
+            origin,
             aimRadius,
-            aimCamera.transform.forward,
-            out hit,
+            direction,
             maxDistance,
             ~0,
             QueryTriggerInteraction.Ignore);
 
-        if (hasHit)
-        {
-            var grab = hit.collider != null
-                ? hit.collider.GetComponentInParent<XRGrabInteractable>()
-                : null;
+        Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
 
+        for (int i = 0; i < hits.Length; i++)
+        {
+            Collider col = hits[i].collider;
+            if (col == null)
+                continue;
+
+            // Ignore the player rig, controllers and hand colliders.
+            if (col.transform.IsChildOf(transform))
+                continue;
+            if (col.GetComponentInParent<CharacterController>() != null)
+                continue;
+
+            endpoint = hits[i].point;
+
+            var grab = col.GetComponentInParent<XRGrabInteractable>();
             if (grab != null)
-            {
                 hoveredGrab = grab;
-                line.enabled = true;
-                line.SetPosition(0, aimCamera.transform.position + aimCamera.transform.forward * 0.2f);
-                line.SetPosition(1, hit.point);
-                line.startColor = lineColor;
-                line.endColor = lineColor;
-                return;
-            }
+
+            // The first non-player collider is the line endpoint, whether it
+            // is a grabbable object or a wall/cabinet.
+            break;
         }
 
-        if (!holding)
-            line.enabled = false;
+        // Keep a visible grey test ray even when nothing is hovered.
+        line.enabled = true;
+        line.SetPosition(0, origin + direction * 0.2f);
+        line.SetPosition(1, endpoint);
+        line.startColor = lineColor;
+        line.endColor = lineColor;
     }
 
     private void BeginGrab(XRGrabInteractable grab)
