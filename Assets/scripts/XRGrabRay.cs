@@ -160,9 +160,12 @@ public class XRGrabRay : MonoBehaviour
 
         Vector3 endPoint = hasHit ? hit.point : origin + direction * maxDistance;
         bool hasTarget = hitGrab != null;
+        bool heldByRay = rayInteractor.hasSelection;
+        bool heldByDirect = directInteractor != null && directInteractor.hasSelection;
 
-        // The ray is shown only while it points at a grabbable object.
-        line.enabled = hasTarget;
+        // The ray is shown only while it points at a grabbable object and
+        // nothing is currently held in the hand.
+        line.enabled = hasTarget && !heldByRay && !heldByDirect;
         if (hasTarget)
         {
             line.startWidth = 0.008f;
@@ -193,6 +196,8 @@ public class XRGrabRay : MonoBehaviour
         if (directInteractor != null)
             directInteractor.allowSelect = !rayInteractor.hasSelection;
 
+        heldByDirect = directInteractor != null && directInteractor.hasSelection;
+
         // XRI's own ray hover can fail in some controller setups. Select the
         // target explicitly through the interaction manager so the pull works
         // even if XRRayInteractor did not register a hover.
@@ -215,7 +220,7 @@ public class XRGrabRay : MonoBehaviour
                             selected[0]);
                 }
             }
-            else if (!directNear && pressed && !rayInteractor.hasSelection && hitGrab != null)
+            else if (!directNear && !heldByDirect && pressed && !rayInteractor.hasSelection && hitGrab != null)
             {
                 var manager = rayInteractor.interactionManager;
                 if (manager != null)
@@ -246,6 +251,70 @@ public class XRGrabRay : MonoBehaviour
         Vector3 next = Vector3.MoveTowards(current, target, pullSpeed * Time.deltaTime);
         selectedVelocity = (next - current) / Mathf.Max(Time.deltaTime, 1f / 120f);
         selectedGrab.transform.position = next;
+
+        // Once the object reaches the hand, hand it over to the normal direct
+        // interactor. From that moment it behaves exactly like a normal grab.
+        if (Vector3.Distance(next, target) <= 0.12f)
+            TransferToDirect();
+    }
+
+    private void TransferToDirect()
+    {
+        if (selectedGrab == null || directInteractor == null)
+            return;
+
+        var grab = selectedGrab;
+        var body = selectedBody;
+        var manager = rayInteractor != null ? rayInteractor.interactionManager : null;
+        if (manager == null)
+            return;
+
+        grab.trackPosition = true;
+        grab.trackRotation = true;
+        grab.movementType = XRBaseInteractable.MovementType.VelocityTracking;
+
+        if (body != null)
+        {
+            body.isKinematic = false;
+            body.useGravity = false;
+            body.constraints = RigidbodyConstraints.None;
+            body.velocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+        }
+
+        directInteractor.allowSelect = true;
+
+        // Objects use Single select mode. Temporarily allow a second selector so
+        // the direct hand grab can be established before the ray releases; this
+        // avoids a one-frame drop and the pull/drop loop.
+        grab.selectMode = InteractableSelectMode.Multiple;
+        manager.SelectEnter(
+            (IXRSelectInteractor)directInteractor,
+            (IXRSelectInteractable)grab);
+
+        if (directInteractor.hasSelection)
+        {
+            if (rayInteractor.hasSelection)
+                manager.SelectExit(
+                    (IXRSelectInteractor)rayInteractor,
+                    (IXRSelectInteractable)grab);
+
+            grab.selectMode = InteractableSelectMode.Single;
+            selectedGrab = null;
+            selectedBody = null;
+            selectedVelocity = Vector3.zero;
+            manualSelection = false;
+        }
+        else
+        {
+            // Direct hand grab failed; keep the distance grab alive.
+            grab.selectMode = InteractableSelectMode.Single;
+            grab.trackPosition = false;
+            grab.trackRotation = false;
+            grab.movementType = XRBaseInteractable.MovementType.Instantaneous;
+            if (body != null)
+                body.isKinematic = true;
+        }
     }
 
     private Vector3 GetHandPoint()
@@ -294,6 +363,21 @@ public class XRGrabRay : MonoBehaviour
 
         if (pullAnchor != null)
             pullAnchor.localPosition = Vector3.zero;
+
+        // If the direct interactor took over, this was a hand transfer, not a
+        // real release. Do not restore gravity or velocity here.
+        if (selectedGrab != null && directInteractor != null && directInteractor.hasSelection)
+        {
+            selectedGrab.movementType = XRBaseInteractable.MovementType.VelocityTracking;
+            selectedGrab.trackPosition = true;
+            selectedGrab.trackRotation = true;
+            selectedGrab = null;
+            selectedBody = null;
+            selectedVelocity = Vector3.zero;
+            manualSelection = false;
+            pendingGrab = null;
+            return;
+        }
 
         if (selectedGrab != null)
         {
