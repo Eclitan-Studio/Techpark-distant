@@ -159,7 +159,7 @@ public class XRGrabRay : MonoBehaviour
             // Skip everything that is not a grabbable target (table, walls,
             // cabinet) so a nearby table cannot mask a flower/vase standing on
             // it. Held objects are also skipped.
-            if (candidate == null || candidate.isSelected)
+            if (candidate == null || !candidate.enabled || candidate.isSelected)
                 continue;
 
             hit = hits[i];

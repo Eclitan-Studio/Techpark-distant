@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 
@@ -12,6 +13,8 @@ public class GrabGravityOnRelease : MonoBehaviour
 {
     private Rigidbody body;
     private XRGrabInteractable grab;
+    private readonly List<Collider> selfColliders = new List<Collider>();
+    private readonly List<Collider> ignoredOtherColliders = new List<Collider>();
 
     private void Awake()
     {
@@ -71,6 +74,54 @@ public class GrabGravityOnRelease : MonoBehaviour
             body.velocity = Vector3.zero;
             body.angularVelocity = Vector3.zero;
         }
+
+        IgnoreOtherPropCollisions();
+    }
+
+    private void IgnoreOtherPropCollisions()
+    {
+        if (ignoredOtherColliders.Count > 0)
+            return;
+
+        selfColliders.Clear();
+        var own = GetComponentsInChildren<Collider>(true);
+        for (int i = 0; i < own.Length; i++)
+        {
+            if (own[i] != null && !own[i].isTrigger)
+                selfColliders.Add(own[i]);
+        }
+
+        foreach (var other in FindObjectsOfType<XRGrabInteractable>(true))
+        {
+            if (other == null || other == grab)
+                continue;
+
+            foreach (var otherCollider in other.GetComponentsInChildren<Collider>(true))
+            {
+                if (otherCollider == null || otherCollider.isTrigger)
+                    continue;
+
+                ignoredOtherColliders.Add(otherCollider);
+
+                for (int i = 0; i < selfColliders.Count; i++)
+                    Physics.IgnoreCollision(selfColliders[i], otherCollider, true);
+            }
+        }
+    }
+
+    private void RestoreOtherPropCollisions()
+    {
+        for (int i = 0; i < selfColliders.Count; i++)
+        {
+            for (int j = 0; j < ignoredOtherColliders.Count; j++)
+            {
+                if (selfColliders[i] != null && ignoredOtherColliders[j] != null)
+                    Physics.IgnoreCollision(selfColliders[i], ignoredOtherColliders[j], false);
+            }
+        }
+
+        selfColliders.Clear();
+        ignoredOtherColliders.Clear();
     }
 
     private void OnSelectExited(SelectExitEventArgs args)
@@ -79,6 +130,8 @@ public class GrabGravityOnRelease : MonoBehaviour
 
         // При захвате двумя руками ждём, пока предмет не отпустят полностью.
         if (grab != null && grab.isSelected) return;
+
+        RestoreOtherPropCollisions();
 
         body.constraints = RigidbodyConstraints.None;
         body.isKinematic = false;
