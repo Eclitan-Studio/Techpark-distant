@@ -155,9 +155,11 @@ public class XRGrabRay : MonoBehaviour
                 continue;
 
             var candidate = col.GetComponentInParent<XRGrabInteractable>();
-            // Held objects (especially the large flower/vase colliders) must
-            // not block the ray or it stops seeing everything else.
-            if (candidate != null && candidate.isSelected)
+
+            // Skip everything that is not a grabbable target (table, walls,
+            // cabinet) so a nearby table cannot mask a flower/vase standing on
+            // it. Held objects are also skipped.
+            if (candidate == null || candidate.isSelected)
                 continue;
 
             hit = hits[i];
