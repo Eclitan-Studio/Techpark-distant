@@ -22,8 +22,6 @@ public class XRGrabRay : MonoBehaviour
 
     private Coroutine pullRoutine;
     private XRGrabInteractable pendingGrab;
-    private static readonly List<XRGrabRay> ActiveRays = new List<XRGrabRay>();
-
     private XRGrabInteractable selectedGrab;
     private Rigidbody selectedBody;
     private Vector3 selectedVelocity;
@@ -71,9 +69,6 @@ public class XRGrabRay : MonoBehaviour
 
     private void OnEnable()
     {
-        if (!ActiveRays.Contains(this))
-            ActiveRays.Add(this);
-
         if (rayInteractor != null)
         {
             rayInteractor.selectEntered.AddListener(OnSelected);
@@ -85,8 +80,6 @@ public class XRGrabRay : MonoBehaviour
 
     private void OnDisable()
     {
-        ActiveRays.Remove(this);
-
         if (rayInteractor != null)
         {
             rayInteractor.selectEntered.RemoveListener(OnSelected);
@@ -171,11 +164,11 @@ public class XRGrabRay : MonoBehaviour
         bool hasTarget = hitGrab != null;
         bool heldByRay = rayInteractor.hasSelection;
         bool heldByDirect = directInteractor != null && directInteractor.hasSelection;
-        bool anyHandHolding = AnyHandHolding();
+        bool targetHeldByOther = hasTarget && hitGrab.isSelected && !heldByRay && !heldByDirect;
 
-        // No rays while either hand is holding something, and no ray unless
-        // this ray actually points at a grabbable object.
-        line.enabled = hasTarget && !heldByRay && !heldByDirect && !anyHandHolding;
+        // The free hand may aim at any object except one already held by the
+        // other hand. The hand that holds something does not draw a ray.
+        line.enabled = hasTarget && !heldByRay && !heldByDirect && !targetHeldByOther;
 
         UpdateHandVisibility(heldByRay || heldByDirect);
         if (hasTarget)
@@ -193,14 +186,14 @@ public class XRGrabRay : MonoBehaviour
         if (!rayInteractor.hasSelection && pullAnchor != null)
             pullAnchor.position = endPoint;
 
-        if (!directNear && !rayInteractor.hasSelection && hasTarget && hitGrab != pendingGrab)
+        if (!directNear && !rayInteractor.hasSelection && hasTarget && !hitGrab.isSelected && hitGrab != pendingGrab)
         {
             RestorePendingMovement();
             pendingGrab = hitGrab;
             pendingGrab.movementType = XRBaseInteractable.MovementType.Instantaneous;
         }
 
-        if (!hasTarget || directNear)
+        if (!hasTarget || directNear || (hitGrab != null && hitGrab.isSelected))
             RestorePendingMovement();
 
         // While a far object is held, the hand's direct interactor must not
@@ -232,7 +225,7 @@ public class XRGrabRay : MonoBehaviour
                             selected[0]);
                 }
             }
-            else if (!directNear && !heldByDirect && pressed && !rayInteractor.hasSelection && hitGrab != null)
+            else if (!directNear && !heldByDirect && pressed && !rayInteractor.hasSelection && hitGrab != null && !hitGrab.isSelected)
             {
                 var manager = rayInteractor.interactionManager;
                 if (manager != null)
@@ -333,23 +326,6 @@ public class XRGrabRay : MonoBehaviour
     {
         Transform hand = transform.parent != null ? transform.parent : transform;
         return hand.TransformPoint(0f, 0f, 0.03f);
-    }
-
-    private static bool AnyHandHolding()
-    {
-        for (int i = 0; i < ActiveRays.Count; i++)
-        {
-            var other = ActiveRays[i];
-            if (other == null)
-                continue;
-
-            if (other.rayInteractor != null && other.rayInteractor.hasSelection)
-                return true;
-            if (other.directInteractor != null && other.directInteractor.hasSelection)
-                return true;
-        }
-
-        return false;
     }
 
     private void UpdateHandVisibility(bool hide)
