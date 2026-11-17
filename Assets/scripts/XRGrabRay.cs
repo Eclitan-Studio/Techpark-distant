@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
@@ -110,58 +111,111 @@ public class XRGrabRay : MonoBehaviour
         if (line == null || rayInteractor == null)
             return;
 
-        RaycastHit hit;
-        bool hasHit = rayInteractor.TryGetCurrent3DRaycastHit(out hit);
-        XRGrabInteractable hitGrab = null;
-        if (hasHit && hit.collider != null)
-            hitGrab = hit.collider.GetComponentInParent<XRGrabInteractable>();
+        Transform rayOrigin = rayInteractor.rayOriginTransform != null
+            ? rayInteractor.rayOriginTransform
+            : transform;
 
-        bool hasTarget = hasHit && (hitGrab != null || rayInteractor.interactablesHovered.Count > 0);
+        Vector3 origin = rayOrigin.position;
+        Vector3 direction = rayOrigin.forward;
+        float maxDistance = rayInteractor.maxRaycastDistance > 0f
+            ? rayInteractor.maxRaycastDistance
+            : 5f;
+        float radius = Mathf.Max(0.05f, rayInteractor.sphereCastRadius);
+
+        // Do not depend on XRRayInteractor's hover state. If its internal
+        // hover registration fails, the player sees no line at all. This cast
+        // is the source of truth for the line and the grab target.
+        RaycastHit[] hits = Physics.SphereCastAll(
+            origin,
+            radius,
+            direction,
+            maxDistance,
+            rayInteractor.raycastMask,
+            QueryTriggerInteraction.Ignore);
+
+        Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+
+        RaycastHit hit = default;
+        bool hasHit = false;
+        XRGrabInteractable hitGrab = null;
+
+        for (int i = 0; i < hits.Length; i++)
+        {
+            Collider col = hits[i].collider;
+            if (col == null)
+                continue;
+
+            // Ignore the player rig and controller colliders.
+            if (col.transform.IsChildOf(transform.root))
+                continue;
+            if (col.GetComponentInParent<CharacterController>() != null)
+                continue;
+
+            hit = hits[i];
+            hasHit = true;
+            hitGrab = col.GetComponentInParent<XRGrabInteractable>();
+            break;
+        }
+
+        Vector3 endPoint = hasHit ? hit.point : origin + direction * maxDistance;
+
+        // Always draw the line while the controller is active.
+        line.enabled = true;
+        line.startWidth = 0.008f;
+        line.endWidth = 0.003f;
+        line.SetPosition(0, origin);
+        line.SetPosition(1, endPoint);
+        line.startColor = lineColor;
+        line.endColor = lineColor;
 
         bool directNear = directInteractor != null && directInteractor.hasHover;
-        line.enabled = hasTarget;
 
-        if (hasTarget)
+        if (!rayInteractor.hasSelection && pullAnchor != null)
+            pullAnchor.position = endPoint;
+
+        if (!directNear && !rayInteractor.hasSelection && hitGrab != null && hitGrab != pendingGrab)
         {
-            Transform origin = rayInteractor.rayOriginTransform != null
-                ? rayInteractor.rayOriginTransform
-                : transform;
-            line.startWidth = 0.008f;
-            line.endWidth = 0.003f;
-            line.SetPosition(0, origin.position);
-            line.SetPosition(1, hit.point);
-            line.startColor = lineColor;
-            line.endColor = lineColor;
+            RestorePendingMovement();
+            pendingGrab = hitGrab;
+            pendingGrab.movementType = XRBaseInteractable.MovementType.Instantaneous;
+        }
 
-            // Keep the future attach point at the ray hit until the grab
-            // starts, so the object flies from where the ray points.
-            if (!rayInteractor.hasSelection && pullAnchor != null)
-                pullAnchor.position = hit.point;
+        if (hitGrab == null || directNear)
+            RestorePendingMovement();
 
-            if (!directNear && !rayInteractor.hasSelection && hitGrab != null)
+        // XRI's own ray hover can fail in some controller setups. Select the
+        // target explicitly through the interaction manager so the pull works
+        // even if XRRayInteractor did not register a hover.
+        XRBaseController controller = rayInteractor.xrController;
+        if (controller != null)
+        {
+            bool pressed = controller.selectInteractionState.active;
+
+            rayInteractor.allowSelect = !directNear;
+
+            // Always release the far grab when the grip is released, even if
+            // the object has just come close enough to touch the hand.
+            if (!pressed && rayInteractor.hasSelection)
             {
-                if (hitGrab != pendingGrab)
+                var selected = rayInteractor.interactablesSelected;
+                if (selected.Count > 0)
                 {
-                    RestorePendingMovement();
-                    pendingGrab = hitGrab;
-                    // The object is far away; an instantaneous hold makes the
-                    // pull follow the anchor exactly and stop in the hand.
-                    pendingGrab.movementType = XRBaseInteractable.MovementType.Instantaneous;
+                    var manager = rayInteractor.interactionManager;
+                    if (manager != null)
+                        manager.SelectExit(
+                            (IXRSelectInteractor)rayInteractor,
+                            selected[0]);
                 }
             }
+            else if (!directNear && pressed && !rayInteractor.hasSelection && hitGrab != null)
+            {
+                var manager = rayInteractor.interactionManager;
+                if (manager != null)
+                    manager.SelectEnter(
+                        (IXRSelectInteractor)rayInteractor,
+                        (IXRSelectInteractable)hitGrab);
+            }
         }
-        else
-        {
-            RestorePendingMovement();
-        }
-
-        if (directNear)
-            RestorePendingMovement();
-
-        // Near objects should stay with the direct interactor; far objects
-        // use the ray. This avoids two interactors fighting over one grab.
-        if (directInteractor != null)
-            rayInteractor.allowSelect = !directNear;
     }
 
     private void LateUpdate()
