@@ -15,8 +15,8 @@ public class ImageProcessor : MonoBehaviour
     public DrawTexture drawTexture;
 
     [Header("Стиль обработки")]
-    [Tooltip("Ключ стиля на сервере: storybook | watercolor | oil | lowpoly")]
-    public string style = "storybook";
+    [Tooltip("auto — сервер сам подбирает стиль по рисунку; либо ключ: book | watercolor | oil | lowpoly")]
+    public string style = "auto";
 
     public void SetStyle(string newStyle)
     {
@@ -54,9 +54,9 @@ public class ImageProcessor : MonoBehaviour
 
         WWWForm form = new WWWForm();
         form.AddBinaryData("image", imageData, "image.png", "image/png");
-        // Стиль обработки: сервер принимает style в той же форме и подставляет
-        // соответствующий пресет (storybook / watercolor / oil / lowpoly).
-        if (!string.IsNullOrEmpty(style))
+        // Стиль обработки: пустая строка или "auto" — сервер сам подберёт манеру
+        // по распознанному рисунку; иначе подставляется указанный пресет.
+        if (!string.IsNullOrEmpty(style) && style != "auto")
         {
             form.AddField("style", style);
         }
