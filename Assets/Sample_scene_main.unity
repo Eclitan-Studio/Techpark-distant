@@ -9963,6 +9963,7 @@ MonoBehaviour:
   pullAnchor: {fileID: 593574498}
   line: {fileID: 705759078}
   pullDuration: 0.28
+  pullSpeed: 12
   lineColor: {r: 0.72, g: 0.72, b: 0.72, a: 1}
 --- !u!114 &705759077
 MonoBehaviour:
@@ -10684,6 +10685,7 @@ MonoBehaviour:
   pullAnchor: {fileID: 891109559}
   line: {fileID: 776916224}
   pullDuration: 0.28
+  pullSpeed: 12
   lineColor: {r: 0.72, g: 0.72, b: 0.72, a: 1}
 --- !u!114 &776916223
 MonoBehaviour:
@@ -22724,7 +22726,7 @@ Transform:
   m_GameObject: {fileID: 1796494689}
   serializedVersion: 2
   m_LocalRotation: {x: -0.5, y: 0.5, z: -0.5, w: 0.5}
-  m_LocalPosition: {x: 0, y: 0.03, z: 0.42}
+  m_LocalPosition: {x: -0, y: 0.03, z: -0.104}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
