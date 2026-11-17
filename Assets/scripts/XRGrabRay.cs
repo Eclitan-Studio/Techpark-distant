@@ -154,9 +154,15 @@ public class XRGrabRay : MonoBehaviour
             if (col.GetComponentInParent<CharacterController>() != null)
                 continue;
 
+            var candidate = col.GetComponentInParent<XRGrabInteractable>();
+            // Held objects (especially the large flower/vase colliders) must
+            // not block the ray or it stops seeing everything else.
+            if (candidate != null && candidate.isSelected)
+                continue;
+
             hit = hits[i];
             hasHit = true;
-            hitGrab = col.GetComponentInParent<XRGrabInteractable>();
+            hitGrab = candidate;
             break;
         }
 
