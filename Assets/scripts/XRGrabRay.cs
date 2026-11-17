@@ -190,20 +190,27 @@ public class XRGrabRay : MonoBehaviour
         {
             pendingGrab = null;
             selectedGrab.movementType = XRBaseInteractable.MovementType.Instantaneous;
+            // XRGrabInteractable and the custom pin must not both move the
+            // body. Let this component own the position while it is selected.
+            selectedGrab.trackPosition = false;
+            selectedGrab.trackRotation = false;
             selectedBody = selectedGrab.GetComponent<Rigidbody>();
         }
 
         if (pullAnchor == null)
             return;
 
-        RaycastHit hit;
-        if (rayInteractor != null && rayInteractor.TryGetCurrent3DRaycastHit(out hit))
-            pullAnchor.position = hit.point;
+        // Set the attach point directly to the hand. Pulling the anchor through
+        // a coroutine while XRGrabInteractable is also moving the body caused
+        // the object to overshoot and fly away in VR.
+        Vector3 handPoint = transform.TransformPoint(0f, 0f, 0.06f);
+        pullAnchor.position = handPoint;
 
         if (pullRoutine != null)
+        {
             StopCoroutine(pullRoutine);
-
-        pullRoutine = StartCoroutine(PullToHand());
+            pullRoutine = null;
+        }
     }
 
     private void OnSelectExited(SelectExitEventArgs args)
