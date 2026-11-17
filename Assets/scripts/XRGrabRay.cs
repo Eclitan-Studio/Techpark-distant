@@ -23,6 +23,7 @@ public class XRGrabRay : MonoBehaviour
     private XRGrabInteractable selectedGrab;
     private Rigidbody selectedBody;
     private Vector3 selectedVelocity;
+    private int pinFrames;
 
     private void Awake()
     {
@@ -169,6 +170,8 @@ public class XRGrabRay : MonoBehaviour
         if (selectedGrab == null || selectedBody == null)
             return;
 
+        pinFrames++;
+
         // The native XRGrabInteractable + ray attach can still leave the body
         // moving under physics. Pin the selected object to the hand here, so
         // it cannot overshoot or fly through the player.
@@ -227,6 +230,8 @@ public class XRGrabRay : MonoBehaviour
         if (selectedGrab != null)
         {
             selectedGrab.movementType = XRBaseInteractable.MovementType.VelocityTracking;
+            selectedGrab.trackPosition = true;
+            selectedGrab.trackRotation = true;
             selectedGrab = null;
         }
 
