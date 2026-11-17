@@ -25,7 +25,7 @@ public class Brush : MonoBehaviour
 
     [Min(0.1f)]
     [Tooltip("Максимальная длина луча в метрах.")]
-    public float rayDistance = 10f;
+    public float rayDistance = 3f;
 
     [Min(0.01f)]
     [Tooltip("Половина локального размера холста: local X/Y от -canvasHalfSize до +canvasHalfSize.")]
