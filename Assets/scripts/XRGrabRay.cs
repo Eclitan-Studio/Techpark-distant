@@ -15,11 +15,14 @@ public class XRGrabRay : MonoBehaviour
     [SerializeField] private Transform pullAnchor;
     [SerializeField] private LineRenderer line;
     [SerializeField] private float pullDuration = 0.28f;
+    [SerializeField] private float pullSpeed = 12f;
     [SerializeField] private Color lineColor = new Color(0.72f, 0.72f, 0.72f, 1f);
 
     private Coroutine pullRoutine;
     private XRGrabInteractable pendingGrab;
     private XRGrabInteractable selectedGrab;
+    private Rigidbody selectedBody;
+    private Vector3 selectedVelocity;
 
     private void Awake()
     {
@@ -161,6 +164,25 @@ public class XRGrabRay : MonoBehaviour
             rayInteractor.allowSelect = !directNear;
     }
 
+    private void LateUpdate()
+    {
+        if (selectedGrab == null || selectedBody == null)
+            return;
+
+        // The native XRGrabInteractable + ray attach can still leave the body
+        // moving under physics. Pin the selected object to the hand here, so
+        // it cannot overshoot or fly through the player.
+        selectedBody.isKinematic = true;
+        selectedBody.useGravity = false;
+        selectedBody.constraints = RigidbodyConstraints.None;
+
+        Vector3 current = selectedGrab.transform.position;
+        Vector3 target = transform.TransformPoint(0f, 0f, 0.08f);
+        Vector3 next = Vector3.MoveTowards(current, target, pullSpeed * Time.deltaTime);
+        selectedVelocity = (next - current) / Mathf.Max(Time.deltaTime, 1f / 120f);
+        selectedGrab.transform.position = next;
+    }
+
     private void OnSelected(SelectEnterEventArgs args)
     {
         selectedGrab = args.interactableObject as XRGrabInteractable;
@@ -168,6 +190,7 @@ public class XRGrabRay : MonoBehaviour
         {
             pendingGrab = null;
             selectedGrab.movementType = XRBaseInteractable.MovementType.Instantaneous;
+            selectedBody = selectedGrab.GetComponent<Rigidbody>();
         }
 
         if (pullAnchor == null)
@@ -200,6 +223,17 @@ public class XRGrabRay : MonoBehaviour
             selectedGrab = null;
         }
 
+        if (selectedBody != null)
+        {
+            selectedBody.isKinematic = false;
+            selectedBody.useGravity = true;
+            selectedBody.constraints = RigidbodyConstraints.None;
+            selectedBody.velocity = Vector3.ClampMagnitude(selectedVelocity, 5f);
+            selectedBody.angularVelocity = Vector3.zero;
+            selectedBody = null;
+        }
+
+        selectedVelocity = Vector3.zero;
         pendingGrab = null;
     }
 
