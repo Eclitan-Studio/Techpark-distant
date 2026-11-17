@@ -14,6 +14,16 @@ public class ImageProcessor : MonoBehaviour
     public RawImage targetImage;
     public DrawTexture drawTexture;
 
+    [Header("Стиль обработки")]
+    [Tooltip("Ключ стиля на сервере: storybook | watercolor | oil | lowpoly")]
+    public string style = "storybook";
+
+    public void SetStyle(string newStyle)
+    {
+        if (string.IsNullOrWhiteSpace(newStyle)) return;
+        style = newStyle.Trim().ToLowerInvariant();
+    }
+
     public void SaveAndUploadImage()
     {
         // Флаг ставится ДО запуска корутины: иначе звоночек можно звонить
@@ -44,6 +54,12 @@ public class ImageProcessor : MonoBehaviour
 
         WWWForm form = new WWWForm();
         form.AddBinaryData("image", imageData, "image.png", "image/png");
+        // Стиль обработки: сервер принимает style в той же форме и подставляет
+        // соответствующий пресет (storybook / watercolor / oil / lowpoly).
+        if (!string.IsNullOrEmpty(style))
+        {
+            form.AddField("style", style);
+        }
 
         using (UnityWebRequest request = UnityWebRequest.Post(serverUrl, form))
         {

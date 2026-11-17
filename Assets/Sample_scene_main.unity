@@ -36825,6 +36825,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7081372502023344809}
   - component: {fileID: 7516434638181224251}
+  - component: {fileID: 7516434638181224252}
   m_Layer: 0
   m_Name: SavingController
   m_TagString: Untagged
@@ -76076,6 +76077,22 @@ MonoBehaviour:
   isProcessing: 0
   targetImage: {fileID: 3523410233339388790}
   drawTexture: {fileID: 332765951905893367}
+  style: storybook
+--- !u!114 &7516434638181224252
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1608124799426146295}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a815441bc2c5a68438f9aa2692165b0f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  processor: {fileID: 7516434638181224251}
+  current: 0
+  keyboardShortcuts: 1
 --- !u!4 &7519486778007156101
 Transform:
   m_ObjectHideFlags: 0
