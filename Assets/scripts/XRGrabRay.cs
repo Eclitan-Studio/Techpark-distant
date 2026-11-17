@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 
@@ -21,10 +22,13 @@ public class XRGrabRay : MonoBehaviour
 
     private Coroutine pullRoutine;
     private XRGrabInteractable pendingGrab;
+    private static readonly List<XRGrabRay> ActiveRays = new List<XRGrabRay>();
+
     private XRGrabInteractable selectedGrab;
     private Rigidbody selectedBody;
     private Vector3 selectedVelocity;
     private bool manualSelection;
+    private Renderer[] handRenderers;
 
     private void Awake()
     {
@@ -67,6 +71,9 @@ public class XRGrabRay : MonoBehaviour
 
     private void OnEnable()
     {
+        if (!ActiveRays.Contains(this))
+            ActiveRays.Add(this);
+
         if (rayInteractor != null)
         {
             rayInteractor.selectEntered.AddListener(OnSelected);
@@ -78,6 +85,8 @@ public class XRGrabRay : MonoBehaviour
 
     private void OnDisable()
     {
+        ActiveRays.Remove(this);
+
         if (rayInteractor != null)
         {
             rayInteractor.selectEntered.RemoveListener(OnSelected);
@@ -162,10 +171,13 @@ public class XRGrabRay : MonoBehaviour
         bool hasTarget = hitGrab != null;
         bool heldByRay = rayInteractor.hasSelection;
         bool heldByDirect = directInteractor != null && directInteractor.hasSelection;
+        bool anyHandHolding = AnyHandHolding();
 
-        // The ray is shown only while it points at a grabbable object and
-        // nothing is currently held in the hand.
-        line.enabled = hasTarget && !heldByRay && !heldByDirect;
+        // No rays while either hand is holding something, and no ray unless
+        // this ray actually points at a grabbable object.
+        line.enabled = hasTarget && !heldByRay && !heldByDirect && !anyHandHolding;
+
+        UpdateHandVisibility(heldByRay || heldByDirect);
         if (hasTarget)
         {
             line.startWidth = 0.008f;
@@ -321,6 +333,46 @@ public class XRGrabRay : MonoBehaviour
     {
         Transform hand = transform.parent != null ? transform.parent : transform;
         return hand.TransformPoint(0f, 0f, 0.03f);
+    }
+
+    private static bool AnyHandHolding()
+    {
+        for (int i = 0; i < ActiveRays.Count; i++)
+        {
+            var other = ActiveRays[i];
+            if (other == null)
+                continue;
+
+            if (other.rayInteractor != null && other.rayInteractor.hasSelection)
+                return true;
+            if (other.directInteractor != null && other.directInteractor.hasSelection)
+                return true;
+        }
+
+        return false;
+    }
+
+    private void UpdateHandVisibility(bool hide)
+    {
+        if (handRenderers == null || handRenderers.Length == 0)
+        {
+            Transform handRoot = transform.parent != null ? transform.parent : transform;
+            var all = handRoot.GetComponentsInChildren<Renderer>(true);
+            var result = new List<Renderer>();
+            for (int i = 0; i < all.Length; i++)
+            {
+                if (all[i] is LineRenderer)
+                    continue;
+                result.Add(all[i]);
+            }
+            handRenderers = result.ToArray();
+        }
+
+        for (int i = 0; i < handRenderers.Length; i++)
+        {
+            if (handRenderers[i] != null)
+                handRenderers[i].enabled = !hide;
+        }
     }
 
     private void OnSelected(SelectEnterEventArgs args)
