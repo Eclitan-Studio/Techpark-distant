@@ -24,6 +24,7 @@ public class XRGrabRay : MonoBehaviour
     private XRGrabInteractable selectedGrab;
     private Rigidbody selectedBody;
     private Vector3 selectedVelocity;
+    private bool manualSelection;
 
     private void Awake()
     {
@@ -158,30 +159,39 @@ public class XRGrabRay : MonoBehaviour
         }
 
         Vector3 endPoint = hasHit ? hit.point : origin + direction * maxDistance;
+        bool hasTarget = hitGrab != null;
 
-        // Always draw the line while the controller is active.
-        line.enabled = true;
-        line.startWidth = 0.008f;
-        line.endWidth = 0.003f;
-        line.SetPosition(0, origin);
-        line.SetPosition(1, endPoint);
-        line.startColor = lineColor;
-        line.endColor = lineColor;
+        // The ray is shown only while it points at a grabbable object.
+        line.enabled = hasTarget;
+        if (hasTarget)
+        {
+            line.startWidth = 0.008f;
+            line.endWidth = 0.003f;
+            line.SetPosition(0, origin);
+            line.SetPosition(1, endPoint);
+            line.startColor = lineColor;
+            line.endColor = lineColor;
+        }
 
         bool directNear = directInteractor != null && directInteractor.hasHover;
 
         if (!rayInteractor.hasSelection && pullAnchor != null)
             pullAnchor.position = endPoint;
 
-        if (!directNear && !rayInteractor.hasSelection && hitGrab != null && hitGrab != pendingGrab)
+        if (!directNear && !rayInteractor.hasSelection && hasTarget && hitGrab != pendingGrab)
         {
             RestorePendingMovement();
             pendingGrab = hitGrab;
             pendingGrab.movementType = XRBaseInteractable.MovementType.Instantaneous;
         }
 
-        if (hitGrab == null || directNear)
+        if (!hasTarget || directNear)
             RestorePendingMovement();
+
+        // While a far object is held, the hand's direct interactor must not
+        // steal it or the object will drop and be pulled again in a loop.
+        if (directInteractor != null)
+            directInteractor.allowSelect = !rayInteractor.hasSelection;
 
         // XRI's own ray hover can fail in some controller setups. Select the
         // target explicitly through the interaction manager so the pull works
@@ -191,11 +201,9 @@ public class XRGrabRay : MonoBehaviour
         {
             bool pressed = controller.selectInteractionState.active;
 
-            rayInteractor.allowSelect = !directNear;
+            rayInteractor.allowSelect = !directNear || rayInteractor.hasSelection;
 
-            // Always release the far grab when the grip is released, even if
-            // the object has just come close enough to touch the hand.
-            if (!pressed && rayInteractor.hasSelection)
+            if (!pressed && rayInteractor.hasSelection && manualSelection)
             {
                 var selected = rayInteractor.interactablesSelected;
                 if (selected.Count > 0)
@@ -211,9 +219,12 @@ public class XRGrabRay : MonoBehaviour
             {
                 var manager = rayInteractor.interactionManager;
                 if (manager != null)
+                {
+                    manualSelection = true;
                     manager.SelectEnter(
                         (IXRSelectInteractor)rayInteractor,
                         (IXRSelectInteractable)hitGrab);
+                }
             }
         }
     }
@@ -231,10 +242,16 @@ public class XRGrabRay : MonoBehaviour
         selectedBody.constraints = RigidbodyConstraints.None;
 
         Vector3 current = selectedGrab.transform.position;
-        Vector3 target = transform.TransformPoint(0f, 0f, 0.08f);
+        Vector3 target = GetHandPoint();
         Vector3 next = Vector3.MoveTowards(current, target, pullSpeed * Time.deltaTime);
         selectedVelocity = (next - current) / Mathf.Max(Time.deltaTime, 1f / 120f);
         selectedGrab.transform.position = next;
+    }
+
+    private Vector3 GetHandPoint()
+    {
+        Transform hand = transform.parent != null ? transform.parent : transform;
+        return hand.TransformPoint(0f, 0f, 0.03f);
     }
 
     private void OnSelected(SelectEnterEventArgs args)
@@ -257,7 +274,7 @@ public class XRGrabRay : MonoBehaviour
         // Set the attach point directly to the hand. Pulling the anchor through
         // a coroutine while XRGrabInteractable is also moving the body caused
         // the object to overshoot and fly away in VR.
-        Vector3 handPoint = transform.TransformPoint(0f, 0f, 0.06f);
+        Vector3 handPoint = GetHandPoint();
         pullAnchor.position = handPoint;
 
         if (pullRoutine != null)
@@ -297,6 +314,7 @@ public class XRGrabRay : MonoBehaviour
         }
 
         selectedVelocity = Vector3.zero;
+        manualSelection = false;
         pendingGrab = null;
     }
 
